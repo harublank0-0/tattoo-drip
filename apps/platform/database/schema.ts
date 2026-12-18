@@ -1389,6 +1389,7 @@ export class InquirySchema extends BaseModel {
 		"decidedAt",
 		"deletedAt",
 		"flashDesignId",
+		"flashPrice",
 		"id",
 		"idea",
 		"lastContactChannel",
@@ -1432,6 +1433,8 @@ export class InquirySchema extends BaseModel {
 	declare deletedAt: DateTime | null;
 	@column()
 	declare flashDesignId: string | null;
+	@column()
+	declare flashPrice: number | null;
 	@column({ isPrimary: true })
 	declare id: string;
 	@column()

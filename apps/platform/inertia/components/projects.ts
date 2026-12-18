@@ -142,6 +142,11 @@ export type ProjectPageProps = {
 		defaultValidUntil: string;
 		minDate: string;
 		maxDate: string;
+		/**
+		 * What the first quote's price starts from, in rupees: the price the flash design was listed
+		 * at when the client asked for it. Null for a revision and for a request without one.
+		 */
+		startingPrice: { amount: number; amountText: string } | null;
 	};
 	/** The manual moves this project can make now, in table order. */
 	moves: ManualMoveName[];

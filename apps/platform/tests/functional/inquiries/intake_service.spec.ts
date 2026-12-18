@@ -30,7 +30,12 @@ import {
 	testImages,
 	uploadOf,
 } from "#tests/helpers/images";
-import { makeClient, makeInquiry, nextPhone } from "#tests/helpers/pipeline";
+import {
+	makeArtist,
+	makeClient,
+	makeInquiry,
+	nextPhone,
+} from "#tests/helpers/pipeline";
 import { inTenant, studioWithOwner } from "#tests/helpers/tenants";
 
 type TenantRef = { id: string };
@@ -513,6 +518,38 @@ test.group("IntakeService.submit", (group) => {
 			assert.equal(inquiry.flashDesignId, shown.id);
 			assert.equal(inquiry.preferredArtistId, open.id);
 		}
+	});
+
+	test("a flash request keeps the price the design was listed at; an unpriced design and a general request keep none", async ({
+		assert,
+	}) => {
+		const { intake } = makeIntake();
+		const { tenant } = await studioWithOwner("intake-flash-price");
+		const { priced, unpriced } = await inTenant(tenant, async () => {
+			const artist = await makeArtist(tenant);
+			return {
+				priced: await addFlashDesign(tenant, artist, { price: 500_000 }),
+				unpriced: await addFlashDesign(tenant, artist, { price: null }),
+			};
+		});
+		const send = (over: Partial<Submission>) =>
+			inTenant(tenant, () => intake.submit(tenant, submission(over)));
+
+		const asked = await send({ flashDesignId: priced.id });
+		const noPrice = await send({ flashDesignId: unpriced.id });
+		const general = await send({});
+
+		// The listing changes afterwards: the request keeps what the client saw.
+		const kept = await inTenant(tenant, async () => {
+			await priced.merge({ price: 900_000 }).save();
+			return Inquiry.findOrFail(asked.id);
+		});
+		const later = await send({ flashDesignId: priced.id });
+
+		assert.equal(kept.flashPrice, 500_000);
+		assert.equal(later.flashPrice, 900_000);
+		assert.isNull(noPrice.flashPrice);
+		assert.isNull(general.flashPrice);
 	});
 
 	test("an artist hidden or deleted after the list of visible artists was read: their design is flash_unavailable, with no row and no file", async ({

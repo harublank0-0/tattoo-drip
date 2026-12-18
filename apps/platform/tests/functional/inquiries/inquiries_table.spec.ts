@@ -192,6 +192,8 @@ test.group("inquiries table", (group) => {
 			["preferred_artist_id", artist.id],
 			// A flash design asked for (TAT-129) is as frozen as the rest.
 			["flash_design_id", design.id],
+			// And so is the price it was listed at.
+			["flash_price", 500_000],
 			["budget", "10k"],
 			["source_channel", "google"],
 			["contact_name", "Someone else"],

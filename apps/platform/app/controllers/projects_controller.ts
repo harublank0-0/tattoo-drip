@@ -650,6 +650,14 @@ export default class ProjectsController {
 					.toFormat("yyyy-MM-dd"),
 				minDate: today.toFormat("yyyy-MM-dd"),
 				maxDate: today.plus({ years: 1 }).toFormat("yyyy-MM-dd"),
+				// The first quote only: a revision starts from the current quote.
+				startingPrice:
+					current === null && inquiry?.flashPrice
+						? {
+								amount: inquiry.flashPrice / 100,
+								amountText: formatMoney(inquiry.flashPrice),
+							}
+						: null,
 			},
 			moves,
 			// The withdraw confirm names the deposit the project holds (TAT-66).

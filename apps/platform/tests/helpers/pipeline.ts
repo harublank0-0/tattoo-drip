@@ -60,6 +60,7 @@ type InquiryOver = Partial<
 		| "preferredDates"
 		| "preferredArtistId"
 		| "flashDesignId"
+		| "flashPrice"
 		| "budget"
 		| "sourceChannel"
 		| "contactName"
