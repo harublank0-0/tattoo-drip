@@ -1,4 +1,5 @@
 import type { ReactNode, Ref } from "react";
+import { CopyButton } from "../../deposit/components/copy-button.tsx";
 import { Fill } from "../../intake/components/fill.tsx";
 import { copy as intakeCopy } from "../../intake/copy.ts";
 import { fill } from "../../intake/template.ts";
@@ -30,6 +31,22 @@ export interface RequestSnapshot {
 	readonly styleName: string | null;
 	readonly photoCount: number;
 	readonly artwork: BookingArtwork | null;
+}
+
+/** The tattoo in a line: the style, the size and the placement, whichever are known. */
+export function tattooText({
+	values,
+	styleName,
+}: Pick<RequestSnapshot, "values" | "styleName">): string {
+	return [styleName, sizeText(values), values.placement.trim()]
+		.filter(Boolean)
+		.join(" · ");
+}
+
+function photosText(count: number): string {
+	return count === 1
+		? copy.summary.onePhoto
+		: fill(copy.summary.photos, { n: count });
 }
 
 /**
@@ -119,9 +136,7 @@ export function BookingReview({
 				<ReviewRow label={copy.review.photos} action={null}>
 					{snapshot.photoCount === 0
 						? copy.review.noPhotos
-						: snapshot.photoCount === 1
-							? copy.summary.onePhoto
-							: fill(copy.summary.photos, { n: snapshot.photoCount })}
+						: photosText(snapshot.photoCount)}
 				</ReviewRow>
 				<ReviewRow label={copy.review.contact} action={edit("details")}>
 					<span className="booking-review-contact">
@@ -204,10 +219,7 @@ export function BookingSummary({
 	studioName: string;
 	showArtist: boolean;
 }) {
-	const { values } = snapshot;
-	const tattoo = [snapshot.styleName, sizeText(values), values.placement.trim()]
-		.filter(Boolean)
-		.join(" · ");
+	const tattoo = tattooText(snapshot);
 	const body = (
 		<>
 			{snapshot.artwork ? <ArtworkLine artwork={snapshot.artwork} /> : null}
@@ -231,11 +243,7 @@ export function BookingSummary({
 				{snapshot.photoCount > 0 ? (
 					<div>
 						<dt className="sr-only">{copy.review.photos}</dt>
-						<dd>
-							{snapshot.photoCount === 1
-								? copy.summary.onePhoto
-								: fill(copy.summary.photos, { n: snapshot.photoCount })}
-						</dd>
+						<dd>{photosText(snapshot.photoCount)}</dd>
 					</div>
 				) : null}
 			</dl>
@@ -265,83 +273,138 @@ export function BookingSummary({
 
 /**
  * After the API took the request (and only then): "Your story starts here.",
- * that it was received and is not a confirmed appointment, its reference
- * (the API's: the code the client quotes, which the deposit page shows
- * again), whom and when it asked for, where the studio will reply, and the
- * ways on.
+ * its reference (the API's: the code the client quotes, which the deposit page
+ * shows again) to copy, the next step and that the dates are not confirmed,
+ * what was sent, the private link to its status, and the ways on.
  */
 export function BookingSent({
 	studioName,
 	phone,
 	artistName,
 	dates,
+	idea,
+	tattoo,
+	photoCount,
 	reference,
+	statusUrl,
 	ref,
 }: {
 	studioName: string;
 	phone: string;
 	artistName: string | null;
 	dates: string;
+	/** The client's own words, as they were sent. */
+	idea: string;
+	/** The style, size and placement in a line. */
+	tattoo: string;
+	/** The photos that went with it: none after "Send without photos". */
+	photoCount: number;
 	/** The API's reference for the request; null only if none came back. */
 	reference: string | null;
+	/** The whole private status link; null only if the API gave no token. */
+	statusUrl: string | null;
 	ref?: Ref<HTMLHeadingElement>;
 }) {
+	const words = copy.sent;
+	const studio = { studio: studioName };
 	return (
 		<div className="booking-sent">
 			<p className="booking-sent-mark" aria-hidden="true" />
 			<h2 ref={ref} className="booking-sent-title" tabIndex={-1}>
-				{copy.sent.title}
+				{words.title}
 			</h2>
-			<p className="booking-sent-body">
-				<Fill template={copy.sent.body} values={{ studio: studioName }} />{" "}
-				<Fill template={copy.sent.reply} values={{ phone }} />
-			</p>
+			<p className="booking-sent-body">{words.body}</p>
 			{reference ? (
-				<p className="booking-sent-reference">
-					<ReferenceLine reference={reference} studioName={studioName} />
-				</p>
-			) : null}
-			<dl className="booking-summary-list">
-				{artistName ? (
-					<div>
-						<dt>{copy.sent.artist}</dt>
-						<dd dir="auto">{artistName}</dd>
-					</div>
-				) : null}
-				<div>
-					<dt>{copy.sent.dates}</dt>
-					<dd>{dates}</dd>
+				<div className="booking-sent-part">
+					<p className="booking-sent-reference">
+						{words.reference}{" "}
+						<strong className="booking-sent-code" translate="no">
+							{reference}
+						</strong>{" "}
+						<CopyButton
+							text={reference}
+							label={words.copyReference}
+							visible={words.copy}
+						/>
+					</p>
+					<p className="booking-sent-body">
+						<Fill template={words.quote} values={studio} />
+					</p>
 				</div>
-			</dl>
-			<p className="booking-summary-note">
-				<Fill template={copy.sent.pending} values={{ studio: studioName }} />
-			</p>
+			) : null}
+			<div className="booking-sent-part">
+				<h3 className="booking-sent-heading">{words.next}</h3>
+				<p className="booking-sent-body">
+					<Fill template={words.reply} values={{ ...studio, phone }} />
+				</p>
+				<p className="booking-sent-body">
+					<Fill template={words.pending} values={studio} />
+				</p>
+			</div>
+			{statusUrl ? (
+				<div className="booking-sent-part">
+					<h3 className="booking-sent-heading">{words.status.title}</h3>
+					<p className="booking-sent-body">{words.status.body}</p>
+					<p className="booking-sent-actions">
+						<a
+							className="action action-primary"
+							href={statusUrl}
+							referrerPolicy="no-referrer"
+						>
+							{words.status.open}
+						</a>
+						<CopyButton
+							text={statusUrl}
+							label={words.status.copyLink}
+							visible={words.status.copyLink}
+							failed={words.status.copyFailed}
+						/>
+					</p>
+				</div>
+			) : null}
+			<div className="booking-sent-part">
+				<h3 className="booking-sent-heading">{words.summary}</h3>
+				<dl className="booking-summary-list">
+					{artistName ? (
+						<div>
+							<dt>{words.artist}</dt>
+							<dd dir="auto">{artistName}</dd>
+						</div>
+					) : null}
+					<div>
+						<dt>{words.dates}</dt>
+						<dd>{dates}</dd>
+					</div>
+					<div>
+						<dt>{words.idea}</dt>
+						<dd className="user-text" dir="auto">
+							{idea}
+						</dd>
+					</div>
+					{tattoo ? (
+						<div>
+							<dt>{words.tattoo}</dt>
+							<dd className="user-text" dir="auto">
+								{tattoo}
+							</dd>
+						</div>
+					) : null}
+					{photoCount > 0 ? (
+						<div>
+							<dt>{words.photos}</dt>
+							<dd>{photosText(photoCount)}</dd>
+						</div>
+					) : null}
+				</dl>
+			</div>
 			<p className="booking-sent-actions">
 				<a className="action action-secondary" href={artistsHref({})}>
-					{copy.sent.artists}
+					{words.artists}
 				</a>
 				<a className="text-link" href="/">
-					{copy.sent.home}
+					{words.home}
 				</a>
 			</p>
 		</div>
-	);
-}
-
-/** "Your request reference: K7MP3Q. Quote it when …": the code strong, the studio's name in <bdi>. */
-function ReferenceLine({
-	reference,
-	studioName,
-}: {
-	reference: string;
-	studioName: string;
-}) {
-	const [before, after = ""] = copy.sent.reference.split("{reference}");
-	return (
-		<>
-			{before}
-			<strong>{reference}</strong>
-			<Fill template={after} values={{ studio: studioName }} />
-		</>
 	);
 }

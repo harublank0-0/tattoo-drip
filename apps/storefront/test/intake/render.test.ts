@@ -47,6 +47,7 @@ const BOOKING: IntakeFormProps["booking"] = {
 		{ slug: "blackwork", name: "Blackwork" },
 	],
 	calendar: { ...EMPTY_CALENDAR, timeZone: "Asia/Kathmandu" },
+	address: "/book",
 	artwork: null,
 };
 

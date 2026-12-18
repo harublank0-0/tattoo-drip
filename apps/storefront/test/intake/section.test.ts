@@ -5,7 +5,10 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { EMPTY_CALENDAR } from "../../src/booking/booking.ts";
 import { intakeFormKey } from "../../src/intake/components/intake-mount.tsx";
-import { InquirySection } from "../../src/studio/components/inquiry.tsx";
+import {
+	InquiryFallback,
+	InquirySection,
+} from "../../src/studio/components/inquiry.tsx";
 import type { InquiryState } from "../../src/studio/inquiry.ts";
 
 const SITE_KEY = "1x00000000000000000000AA";
@@ -15,6 +18,7 @@ const BOOKING = {
 	styles: [],
 	calendar: EMPTY_CALENDAR,
 	artwork: null,
+	address: "/book?artist=sita",
 };
 const CHANNELS = {
 	whatsapp: "https://wa.me/9779812345678?text=Hi",
@@ -350,5 +354,108 @@ describe("a flash request's section (TAT-129)", () => {
 			"flash:0199f000-0000-7000-8000-000000000001",
 		);
 		assert.equal(intakeFormKey(custom), "0199f000-0000-7000-8000-000000000048");
+	});
+});
+
+describe("while the form loads, and when it can't (booking form loading)", () => {
+	const SITA = { id: "0199f000-0000-7000-8000-000000000048", name: "Sita Rai" };
+	const GENERAL = OPEN as Extract<InquiryState, { kind: "open" }>;
+	const FLASH: Extract<InquiryState, { kind: "open" }> = {
+		kind: "open",
+		studioName: "Black Needle",
+		preferredArtist: SITA,
+		artists: [SITA],
+		start: { idea: "The Moth flash", approximateSize: "About 3 in" },
+		flashDesignId: "0199f000-0000-7000-8000-000000000001",
+	};
+	const failed = (state: Extract<InquiryState, { kind: "open" }>) =>
+		renderToStaticMarkup(
+			createElement(InquiryFallback, {
+				state,
+				channels: CHANNELS,
+				address: "/book?artist=sita",
+				status: "failed",
+			}),
+		);
+	const assertChatLinks = (html: string) => {
+		assert.match(html, /href="https:\/\/wa\.me\/9779812345678\?text=Hi"/);
+		assert.match(html, /href="mailto:hello@black-needle\.example/);
+	};
+
+	test("the server's page says the form is loading, with the chat links beside it", () => {
+		for (const state of [GENERAL, FLASH]) {
+			const html = section(state);
+			assert.match(html, /<output[^>]*>Loading the request form…</);
+			assertChatLinks(html);
+		}
+	});
+
+	test("without JavaScript the loading line goes and a message says how to ask", () => {
+		const html = section(FLASH);
+		const noscript = /<noscript>(.*?)<\/noscript>/.exec(html)?.[1] ?? "";
+
+		assert.match(noscript, /<style>\.intake-wait\{display:none\}<\/style>/);
+		assert.match(noscript, /needs JavaScript/);
+		assertChatLinks(html.replace(/<noscript>.*?<\/noscript>/, ""));
+	});
+
+	test("a page whose script never arrives still offers Try again: the sheet reveals it, no script does", () => {
+		const html = section(FLASH);
+		assert.match(
+			html,
+			/<p class="intake-wait-slow">[^<]*<a class="text-link" href="\/book\?artist=sita">Try again<\/a>/,
+		);
+
+		const css = readFileSync(
+			new URL("../../src/styles.css", import.meta.url),
+			"utf8",
+		);
+		assert.match(
+			css,
+			/\.intake-wait-slow \{[^}]*visibility: hidden;[^}]*animation: intake-reveal 0s 10s forwards;/,
+		);
+		assert.match(
+			css,
+			/@keyframes intake-reveal \{\s*to \{ visibility: visible; \}/,
+		);
+	});
+
+	test("a form that failed says so, with Try again at the same address and the chat links", () => {
+		for (const state of [GENERAL, FLASH]) {
+			const html = failed(state);
+			assert.match(html, /role="alert"/);
+			assert.match(html, /The request form didn&#x27;t load\./);
+			// This page's own address, so what was picked stays picked.
+			assert.match(
+				html,
+				/<a class="action action-primary" href="\/book\?artist=sita">Try again<\/a>/,
+			);
+			assertChatLinks(html);
+			assert.doesNotMatch(html, /Loading the request form/);
+		}
+		assert.match(failed(FLASH), /The design you picked stays picked\./);
+		assert.doesNotMatch(failed(GENERAL), /design you picked/);
+	});
+
+	test("the alert's text links are coloured as text, its Try again button is not (violet words on a violet button)", () => {
+		const css = readFileSync(
+			new URL("../../src/styles.css", import.meta.url),
+			"utf8",
+		);
+		const linkRules = css.match(/\.intake-alert a[^,{]*/g) ?? [];
+		assert.deepEqual(
+			linkRules.map((rule) => rule.trim()),
+			[".intake-alert a:not(.action)"],
+		);
+	});
+
+	test("IntakeMount shows the loading view until the form is here and the failed view when its chunk isn't", () => {
+		const text = readFileSync(
+			new URL("../../src/intake/components/intake-mount.tsx", import.meta.url),
+			"utf8",
+		);
+		assert.match(text, /if \(!hydrated\) return loading;/);
+		assert.match(text, /<FallbackOnError fallback=\{failed\}>/);
+		assert.match(text, /<Suspense fallback=\{loading\}>/);
 	});
 });

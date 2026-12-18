@@ -23,7 +23,9 @@ What the MVP (pilot with a design-partner studio) and V1 (paid launch) must do, 
 **Intake**
 - [x] A public intake form on the studio page, plus a per-artist link
 - [x] The form asks for: idea, up to 5 reference images (JPEG, PNG or WebP, 10 MB each and 20 MB together; phones convert HEIC photos when the form asks for these), placement, approximate size, preferred dates, preferred artist (optional), name, phone (required; used for WhatsApp or Viber), email (optional), budget (optional), and how they found the studio
-- [x] After submitting, the customer is told the studio will reply on WhatsApp or Viber
+- [x] After submitting, the customer is told the studio will reply on WhatsApp or Viber, and that their preferred dates are not confirmed until it does. The receipt shows the request's reference to copy, what was sent, and a private status link to save
+- [x] While the form loads the page says so; when it can't load, or without JavaScript, it says that too, with a way to try again that keeps the chosen design, and the studio's WhatsApp and email
+- A request's status link works for 12 months and shows the customer how far the studio has got and the session once it is confirmed. It is shown once, on the receipt: the studio can't see or resend it.
 - An inquiry finds the studio's client by phone, or creates one; a returning client's details never change, and the inquiry keeps what was sent. A phone number has at most 3 open (unanswered) inquiries per studio. An artist who isn't accepting inquiries can't be chosen, and a studio whose visible artists are all closed takes none.
 
 **Inquiries and projects**
@@ -34,6 +36,7 @@ What the MVP (pilot with a design-partner studio) and V1 (paid launch) must do, 
 
 **Quotes and payments**
 - [ ] Quote: a fixed price, or an hourly rate with estimated hours, plus a deposit amount (which may be zero) and an expiry; quotes can be revised
+- The first quote for a flash request starts from the price the design was listed at when the customer asked, says so, and can be changed before it is issued. A later change to the listing doesn't change it.
 - [x] Deposit page per project: amount, the studio's QR codes and a reference code; the client uploads proof of payment
 - An owner makes a project's deposit link while its deposit is due; it works for 30 days and can be replaced at once (the old link stops working, the reference code stays). The page shows the studio, the project's brief, the deposit, the studio's deposit-page methods, a 6-character reference code for the payment remark and the deposit policy, and takes one screenshot at a time, which the owners and the project's artist are alerted to, once per screenshot, by email and under the bell.
 - [x] Staff verify or reject the proof; cash and bank payments can be recorded at the desk
@@ -142,6 +145,7 @@ shortcuts:   flash or walk-in → booked     in_progress → booked (next sessio
 - Each visible artist has a link of their own, `/artists/<slug>`, that asks for them by name; a hidden, unknown or renamed artist shows the not-found page.
 - Owners set the page's look in Settings, Page look: a theme from the platform's list, a logo (a white or light logo is put on a dark tile when it is uploaded, with a note saying so, and owners can put the logo on a light or a dark tile with one tap; the logo also makes the page's icon in the browser tab and on a phone's home screen, TAT-123), a colour (and optionally a dark-mode colour) that reads at 4.5:1 on the page, a heading font from a fixed list, and the order of the page's sections (Recent work, Artists, Good to know, and the "Got an idea?" invitation with its button to the request page), each hideable except the invitation, which is always there. The look is stored as these values only, never markup or CSS; a value the page can't use falls back to the default alone.
 - The page shows only what the public API returns, always as text, and loads no analytics or third-party scripts (the intake form's bot challenge, Cloudflare Turnstile, is the one exception, loaded only once someone starts filling the form in).
+- The request status page (`/request-status#<token>`) shows whoever holds the link the request's reference, the artist and dates asked for, its state and the next confirmed session: never the studio's notes, a price, the contact details or the idea, and a closed request never says why. A tattoo session shows only once the request is booked. Never cached or indexed, sending no Referer; the token, in the link's fragment, reaches nothing but the API, in a header.
 - The deposit page (`/deposit#<token>`) is the one page that shows a project's deposit, the studio's deposit-page payment methods and its deposit policy and, once the deposit is paid, the date, time and artist of the project's next session (TAT-110), to whoever holds the link: never cached or indexed, sending no Referer, and the token, in the link's fragment, never reaches the studio page's server or anything but the API.
 
 ## Reviews and Fresh ink

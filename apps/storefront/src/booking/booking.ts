@@ -99,6 +99,8 @@ export interface BookingContext {
 	readonly artwork: BookingArtwork | null;
 	/** Discover's referral token from the address (`?ref=`, Discover D08), sent as `referral`; absent for none. */
 	readonly referral?: string;
+	/** The page's own address as it was asked for (requestAddress): where "Try again" leads when the form can't load. */
+	readonly address: string;
 }
 
 export interface BookingArtist {

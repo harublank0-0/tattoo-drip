@@ -14,8 +14,8 @@ type OpenInquiry = Extract<InquiryState, { kind: "open" }>;
 /**
  * The request page's section (TAT-48, TAT-127): open, it holds the intake
  * form (TAT-57), which mounts in the browser after hydration; on the server
- * and until then, and without JavaScript, <InquiryFallback>'s chat links
- * show. Closed, it says so. The section keeps its id (`inquiry`) and label
+ * and until then, without JavaScript, and when the form can't load,
+ * <InquiryFallback> shows: what is happening, and the chat links. Closed, it says so. The section keeps its id (`inquiry`) and label
  * (`inquiry-title`) in every state; its heading, the page's `h1`, says
  * "Inquiries" while closed, so it doesn't invite above a refusal.
  *
@@ -80,7 +80,22 @@ export function InquirySection({
 							challengeSiteKey={challengeSiteKey}
 							challengeTheme={challengeTheme}
 							booking={booking}
-							fallback={<InquiryFallback state={state} channels={channels} />}
+							loading={
+								<InquiryFallback
+									state={state}
+									channels={channels}
+									address={booking.address}
+									status="loading"
+								/>
+							}
+							failed={
+								<InquiryFallback
+									state={state}
+									channels={channels}
+									address={booking.address}
+									status="failed"
+								/>
+							}
 						/>
 					) : null}
 					{state.kind === "studio-closed" ? (
@@ -165,11 +180,98 @@ export function RequestInvite({ state }: { state: InquiryState }) {
 }
 
 /**
- * The open section on the server, before hydration and without JavaScript:
- * the inquiry goes by WhatsApp or email with a prefilled message, else by
- * Instagram. The intake form replaces it in the browser.
+ * The open section while there is no form: on the server, before hydration
+ * and while the form's chunk loads (`loading`), and when it can't load
+ * (`failed`). It says which, with a way to try again, and always offers the
+ * inquiry by WhatsApp or email with a prefilled message, else by Instagram.
+ * The intake form replaces it in the browser. Exported for the tests.
  */
-function InquiryFallback({
+export function InquiryFallback({
+	state,
+	channels,
+	address,
+	status,
+}: {
+	state: OpenInquiry;
+	channels: InquiryChannels;
+	/** The page's own address as it was asked for: where Try again leads. */
+	address: string;
+	status: "loading" | "failed";
+}) {
+	return (
+		<>
+			{status === "loading" ? (
+				<FormLoading address={address} />
+			) : (
+				<FormFailed
+					address={address}
+					flash={state.flashDesignId !== undefined}
+				/>
+			)}
+			<MessageInstead state={state} channels={channels} />
+		</>
+	);
+}
+
+/**
+ * Try again: the page's own address (requestAddress), so the flash design, the
+ * artist and the piece asked about stay picked, as a plain link, so it works
+ * when no script does. It loads the page anew rather than the chunk alone: a
+ * deploy may have renamed the chunk, and nothing was typed yet.
+ */
+function TryAgain({
+	address,
+	className,
+}: {
+	address: string;
+	className: string;
+}) {
+	return (
+		<a className={className} href={address}>
+			{studioCopy.request.form.retry}
+		</a>
+	);
+}
+
+/**
+ * The form is on its way. `intake-wait-slow` is revealed by the sheet after a
+ * while, not by a script: the page's own script may be what never arrives.
+ * Without JavaScript the form never comes, so the line gives way to that.
+ */
+function FormLoading({ address }: { address: string }) {
+	const words = studioCopy.request.form;
+	return (
+		<>
+			<div className="intake-wait">
+				<output className="intake-wait-line">{words.loading}</output>
+				<p className="intake-wait-slow">
+					{words.slow} <TryAgain address={address} className="text-link" />
+				</p>
+			</div>
+			<noscript>
+				<style>{".intake-wait{display:none}"}</style>
+				<p>{words.noScript}</p>
+			</noscript>
+		</>
+	);
+}
+
+function FormFailed({ address, flash }: { address: string; flash: boolean }) {
+	const words = studioCopy.request.form;
+	return (
+		<div className="intake-alert" role="alert">
+			<p className="intake-alert-title">{words.failed}</p>
+			<p>
+				{words.failedHint}
+				{flash ? ` ${words.designKept}` : null}
+			</p>
+			<TryAgain address={address} className="action action-primary" />
+		</div>
+	);
+}
+
+/** The inquiry by message: what to say, and the studio's chat links. */
+function MessageInstead({
 	state,
 	channels,
 }: {

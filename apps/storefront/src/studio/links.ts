@@ -183,6 +183,18 @@ export function requestHref(search: RequestSearch): string {
 	return text === "" ? "/book" : `/book?${text}`;
 }
 
+/**
+ * The booking page's own address as it was asked for, Discover's referral
+ * (`ref`, D08) included: where its "Try again" leads. Every other link and the
+ * canonical leave the referral out (requestHref).
+ */
+export function requestAddress(search: RequestSearch): string {
+	const href = requestHref(search);
+	if (search.ref === undefined) return href;
+	const ref = `ref=${encodeURIComponent(search.ref)}`;
+	return `${href}${href.includes("?") ? "&" : "?"}${ref}`;
+}
+
 /** "?a=1&b=2" from the pairs that have a value, else "". */
 function queryOf(
 	pairs: readonly (readonly [key: string, value: string | undefined])[],

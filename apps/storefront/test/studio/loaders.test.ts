@@ -1179,6 +1179,8 @@ describe("loadRequestPage (TAT-127)", () => {
 		const data = await loadRequestPage(context, { artist: "sita", ref });
 
 		assert.equal(data.booking.referral, ref);
+		// Try again opens the same request, referral and all.
+		assert.equal(data.booking.address, `/book?artist=sita&ref=${ref}`);
 		assert.equal(
 			data.inquiry.kind === "open" && data.inquiry.preferredArtist?.id,
 			SITA.id,

@@ -10,9 +10,10 @@ import type { IntakeFormProps } from "./intake-form.tsx";
 /*
  * Where the intake form goes (TAT-57, spec ruling 2): only in the browser,
  * after hydration, from its own chunk. On the server, before hydration,
- * without JavaScript, or if the chunk fails to load, `fallback` (TAT-48's
- * chat links) shows instead, so nobody types into a form React doesn't
- * own yet, and the page's first load stays light.
+ * without JavaScript and while the chunk loads, `loading` shows instead, so
+ * nobody types into a form React doesn't own yet, and the page's first load
+ * stays light; if the chunk can't load, `failed` does. Both hold TAT-48's
+ * chat links.
  */
 
 const LazyIntakeForm = lazy(() =>
@@ -49,14 +50,15 @@ export function intakeFormKey(state: IntakeFormProps["state"]): string {
 }
 
 export function IntakeMount({
-	fallback,
+	loading,
+	failed,
 	...props
-}: IntakeFormProps & { fallback: ReactNode }) {
+}: IntakeFormProps & { loading: ReactNode; failed: ReactNode }) {
 	const hydrated = useHydrated();
-	if (!hydrated) return fallback;
+	if (!hydrated) return loading;
 	return (
-		<FallbackOnError fallback={fallback}>
-			<Suspense fallback={fallback}>
+		<FallbackOnError fallback={failed}>
+			<Suspense fallback={loading}>
 				<LazyIntakeForm
 					key={`${intakeFormKey(props.state)}|${props.booking.artwork?.id ?? ""}`}
 					{...props}
@@ -66,7 +68,7 @@ export function IntakeMount({
 	);
 }
 
-/** A chunk that can't load (a dropped connection) leaves the chat links, not a broken page. */
+/** A chunk that can't load (a dropped connection) says so and keeps the chat links, not a broken page. */
 class FallbackOnError extends Component<
 	{ fallback: ReactNode; children: ReactNode },
 	{ failed: boolean }

@@ -489,6 +489,7 @@ try {
 				`<loc>http://${SLUG}.localhost:${storefrontPort}/</loc>`,
 			) &&
 			!page.body.includes("/deposit") &&
+			!page.body.includes("/request-status") &&
 			page.cacheControl ===
 				"public, max-age=0, s-maxage=60, stale-while-revalidate=600",
 		`/sitemap.xml is ${page.status} (Cache-Control "${page.cacheControl}"), or lacks the studio's own page on its origin.`,
@@ -709,6 +710,32 @@ try {
 	expect(
 		apiLog.length === 1 && apiLog[0].url === `/api/v1/tenants/${SLUG}`,
 		`/deposit asked the API for ${apiLog.map((call) => call.url).join(", ")} instead of the lookup alone.`,
+	);
+
+	// A request's status page: the same promises as the deposit page's shell.
+	apiLog.length = 0;
+	page = await get("/request-status");
+	expect(
+		page.status === 200 &&
+			page.body.includes(
+				"<title>Your request · Canary Ink &lt;Studio&gt;</title>",
+			),
+		`/request-status is ${page.status}, or lacks its own title.`,
+	);
+	expect(
+		page.cacheControl === "private, no-store" &&
+			page.headers.includes('"referrer-policy":"no-referrer"') &&
+			page.headers.includes('"x-robots-tag":"noindex, nofollow"'),
+		`/request-status is cacheable ("${page.cacheControl}"), indexable or sends a Referer.`,
+	);
+	expect(
+		page.body.includes('aria-busy="true"') &&
+			page.body.includes("https://wa.me/9779812345678"),
+		"/request-status does not render its loading shell with the studio's WhatsApp link.",
+	);
+	expect(
+		apiLog.length === 1 && apiLog[0].url === `/api/v1/tenants/${SLUG}`,
+		`/request-status asked the API for ${apiLog.map((call) => call.url).join(", ")} instead of the lookup alone.`,
 	);
 
 	// Unknown, hidden or malformed artists and unknown paths are the same not-found.
