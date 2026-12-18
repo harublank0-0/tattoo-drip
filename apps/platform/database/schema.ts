@@ -1389,6 +1389,7 @@ export class InquirySchema extends BaseModel {
 		"decidedAt",
 		"deletedAt",
 		"flashDesignId",
+		"flashPrice",
 		"id",
 		"idea",
 		"lastContactChannel",
@@ -1432,6 +1433,8 @@ export class InquirySchema extends BaseModel {
 	declare deletedAt: DateTime | null;
 	@column()
 	declare flashDesignId: string | null;
+	@column()
+	declare flashPrice: number | null;
 	@column({ isPrimary: true })
 	declare id: string;
 	@column()
@@ -1466,6 +1469,30 @@ export class InquirySchema extends BaseModel {
 	declare tenantId: string;
 	@column.dateTime({ autoCreate: true, autoUpdate: true })
 	declare updatedAt: DateTime | null;
+}
+
+export class InquiryLinkSchema extends BaseModel {
+	static $columns = [
+		"createdAt",
+		"expiresAt",
+		"id",
+		"inquiryId",
+		"tenantId",
+		"tokenHash",
+	] as const;
+	$columns = InquiryLinkSchema.$columns;
+	@column.dateTime({ autoCreate: true })
+	declare createdAt: DateTime;
+	@column.dateTime()
+	declare expiresAt: DateTime;
+	@column({ isPrimary: true })
+	declare id: string;
+	@column()
+	declare inquiryId: string;
+	@column()
+	declare tenantId: string;
+	@column()
+	declare tokenHash: string;
 }
 
 export class InventoryItemSchema extends BaseModel {

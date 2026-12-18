@@ -57,6 +57,7 @@ test("the storefront has exactly its routes", () => {
 			"routes/gallery/index.tsx",
 			"routes/index.tsx",
 			"routes/policies.tsx",
+			"routes/request-status.tsx",
 			"routes/request.tsx",
 			"routes/review.tsx",
 			"routes/reviews.tsx",

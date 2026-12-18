@@ -57,6 +57,7 @@ const CONTEXT: BookingContext = {
 	artists: [],
 	styles: [],
 	calendar: { ...RULES, timeZone: "Asia/Kathmandu" },
+	address: "/book",
 	artwork: null,
 };
 const SITA_ID = "0199f000-0000-7000-8000-000000000048";
@@ -347,29 +348,75 @@ describe("what it never claims", () => {
 		assert.doesNotMatch(html, />fine-line</);
 	});
 
-	test("the received screen says received and not confirmed, shows what was asked and the API's reference", () => {
-		const html = renderToStaticMarkup(
+	const received = (
+		over: Partial<Parameters<typeof BookingSent>[0]> = {},
+	): string =>
+		renderToStaticMarkup(
 			createElement(BookingSent, {
 				studioName: "Black Needle",
 				phone: "9800000000",
 				artistName: "Sita Rai",
 				dates: "Friday, 6 November 2026",
+				idea: "The Moth flash",
+				tattoo: "Fine line · Small · Forearm",
+				photoCount: 2,
 				reference: "K7MP3Q",
+				statusUrl: `https://black-needle.example/request-status#${"S".repeat(43)}`,
+				...over,
 			}),
 		);
+
+	test("the receipt says received and what comes next, and that the dates are not confirmed", () => {
+		const html = received();
 		assert.match(html, />Your story starts here\.</);
 		assert.match(html, /Your session request has been received\./);
+		assert.match(html, /<h3[^>]*>Next step<\/h3>/);
 		assert.match(
 			html,
-			/Not confirmed yet: <bdi>Black Needle<\/bdi> replies with a time\./,
+			/<bdi>Black Needle<\/bdi> will review your details and reply on WhatsApp or Viber at <bdi>9800000000<\/bdi>\./,
 		);
-		assert.match(html, /<dd dir="auto">Sita Rai<\/dd>/);
-		assert.match(html, /<dd>Friday, 6 November 2026<\/dd>/);
 		assert.match(
 			html,
-			/Your request reference: <strong>K7MP3Q<\/strong>\. Quote it when you message <bdi>Black Needle<\/bdi>\./,
+			/Your preferred dates are not confirmed until <bdi>Black Needle<\/bdi> replies with a time\./,
 		);
-		assert.doesNotMatch(html, /confirmed!|Booked|#\d|0199f000/i);
+		assert.doesNotMatch(html, /confirmed!|Booked|0199f000/i);
+	});
+
+	test("the receipt sums up what was sent", () => {
+		const html = received();
+		assert.match(html, /<dt>Artist<\/dt><dd dir="auto">Sita Rai<\/dd>/);
+		assert.match(
+			html,
+			/<dt>Preferred dates<\/dt><dd>Friday, 6 November 2026<\/dd>/,
+		);
+		assert.match(html, /<dt>Your idea<\/dt><dd[^>]*>The Moth flash<\/dd>/);
+		assert.match(
+			html,
+			/<dt>Tattoo<\/dt><dd[^>]*>Fine line · Small · Forearm<\/dd>/,
+		);
+		assert.match(html, /2 reference photos/);
+		// Sent without photos: none is claimed.
+		assert.doesNotMatch(received({ photoCount: 0 }), /reference photo/);
+		assert.doesNotMatch(received({ artistName: null }), /<dt>Artist<\/dt>/);
+	});
+
+	test("the receipt's reference can be copied, and so can its private status link", () => {
+		const html = received();
+		assert.match(html, /<strong[^>]*>K7MP3Q<\/strong>/);
+		assert.match(html, /Quote it when you message <bdi>Black Needle<\/bdi>\./);
+		assert.match(html, /<button[^>]*aria-label="Copy reference"/);
+		assert.match(
+			html,
+			/<a class="action action-primary" href="https:\/\/black-needle\.example\/request-status#S{43}"[^>]*>See your request&#x27;s status<\/a>/,
+		);
+		assert.match(html, /<button[^>]*aria-label="Copy link"/);
+		assert.match(html, /Save this private link now/);
+	});
+
+	test("an API that gives no status link yet leaves the receipt without one", () => {
+		const html = received({ statusUrl: null });
+		assert.doesNotMatch(html, /request-status|Copy link|private link/);
+		assert.match(html, /K7MP3Q/);
 	});
 
 	test("/request is a permanent redirect to /book with its query as it was", () => {

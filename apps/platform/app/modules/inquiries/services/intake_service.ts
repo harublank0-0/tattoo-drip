@@ -129,6 +129,7 @@ export default class IntakeService {
 			// anything already gone is the same refusal, not a database error.
 			// Held this late, after the slow work, an owner's profile save waits
 			// only for the insert below, never for an upload.
+			let flashPrice: number | null = null;
 			if (flashDesignId !== null) {
 				const held =
 					artistId !== null &&
@@ -138,6 +139,10 @@ export default class IntakeService {
 				// read the design is the same refusal (holdShown waits for a claim in
 				// flight and reads the row it left).
 				if (isClaimed(held)) throw new InquiryRuleError("flash_claimed");
+				// The listed price, from the same locked row: the request keeps it
+				// whatever the studio does to the listing later, and the first quote
+				// starts from it.
+				flashPrice = held.price;
 			}
 
 			// The request's reference, in this transaction: a refusal or a
@@ -153,6 +158,7 @@ export default class IntakeService {
 					preferredDates: submission.preferredDates,
 					preferredArtistId: artistId,
 					flashDesignId,
+					flashPrice,
 					budget: submission.budget ?? null,
 					style: submission.style ?? null,
 					colour: submission.colour ?? null,

@@ -6,12 +6,14 @@ import ArtistService from "#modules/artists/services/artist_service";
 import { LISTING_CONSENT_VERSION } from "#modules/discovery/publication";
 import PublicationService from "#modules/discovery/services/publication_service";
 import FlashDesign from "#modules/flash/models/flash_design";
+import InquiryLinkService from "#modules/inquiries/services/inquiry_link_service";
 import InventoryService from "#modules/inventory/services/inventory_service";
 import ImageService from "#modules/media/services/image_service";
 import MessageTemplate from "#modules/notifications/models/message_template";
 import StaffAlert from "#modules/notifications/models/staff_alert";
 import GatewayCheckout from "#modules/payments/models/gateway_checkout";
 import PaymentMethodService from "#modules/payments/services/payment_method_service";
+import { newReferenceCode } from "#modules/references/reference_codes";
 import OpeningHoursService from "#modules/scheduling/services/opening_hours_service";
 import type Tenant from "#modules/tenancy/models/tenant";
 import TenantInvitation from "#modules/tenancy/models/tenant_invitation";
@@ -302,12 +304,27 @@ export async function seededStudio(slug: string, name: string) {
 		});
 		return { project, quote: await makeQuote(tenant, project) };
 	});
-	// A new inquiry with one reference image, for the inbox routes.
-	const { newInquiry, referenceImage } = await inTenant(tenant, async () => {
-		const inquiry = await makeInquiry(tenant, pipeline.client);
-		const image = await makeReferenceImage(tenant, { inquiryId: inquiry.id });
-		return { newInquiry: inquiry, referenceImage: image };
-	});
+	// A new inquiry with one reference image, for the inbox routes, and its
+	// status link, for the public status read.
+	const inquiryReferenceCode = newReferenceCode();
+	const { newInquiry, referenceImage, inquiryStatusToken } = await inTenant(
+		tenant,
+		async () => {
+			const inquiry = await makeInquiry(tenant, pipeline.client, {
+				referenceCode: inquiryReferenceCode,
+			});
+			return {
+				newInquiry: inquiry,
+				referenceImage: await makeReferenceImage(tenant, {
+					inquiryId: inquiry.id,
+				}),
+				inquiryStatusToken: await new InquiryLinkService().issue(
+					tenant,
+					inquiry,
+				),
+			};
+		},
+	);
 	// An unread alert of the owner about the new inquiry, for the alerts
 	// routes (TAT-52).
 	const alert = await inTenant(tenant, () =>
@@ -560,6 +577,9 @@ export async function seededStudio(slug: string, name: string) {
 		closedPaidProject,
 		// The :id resource of the inbox routes' isolation cases.
 		newInquiry,
+		// Its status link's raw token and its reference (the public status read).
+		inquiryStatusToken,
+		inquiryReferenceCode,
 		// Its reference photo: the reference delete's (the storage meter).
 		referenceImage,
 		// The :id resource of the alerts routes' isolation cases (TAT-52).

@@ -96,13 +96,32 @@ export const bookingCopy = {
 	},
 	sent: {
 		title: "Your story starts here.",
-		body: "Your session request has been received. {studio} will review your details and contact you about the next steps.",
-		reply: "They'll reply on WhatsApp or Viber at {phone}.",
+		body: "Your session request has been received.",
+		reference: "Your request reference:",
+		quote: "Quote it when you message {studio}.",
+		copy: "Copy",
+		copyReference: "Copy reference",
+		next: "Next step",
+		reply:
+			"{studio} will review your details and reply on WhatsApp or Viber at {phone}.",
+		pending:
+			"Your preferred dates are not confirmed until {studio} replies with a time.",
+		summary: "What you sent",
 		artist: "Artist",
 		dates: "Preferred dates",
-		pending: "Not confirmed yet: {studio} replies with a time.",
-		reference:
-			"Your request reference: {reference}. Quote it when you message {studio}.",
+		idea: "Your idea",
+		tattoo: "Tattoo",
+		photos: "Photos",
+		/** The private status link: the API gives it once, so it can't be shown again. */
+		status: {
+			title: "Follow your request",
+			body: "Save this private link now: it isn't shown again. Anyone with it can see how far your request has got.",
+			open: "See your request's status",
+			copyLink: "Copy link",
+			/** The link is not on the page as text: the button above holds it. */
+			copyFailed:
+				"Couldn't copy. Press and hold \u201cSee your request's status\u201d to copy its link.",
+		},
 		artists: "View the artists",
 		home: "Back to the studio page",
 	},

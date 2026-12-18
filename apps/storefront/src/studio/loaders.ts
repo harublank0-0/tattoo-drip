@@ -80,7 +80,7 @@ import {
 	inquiryState,
 	similarInquiryState,
 } from "./inquiry.ts";
-import { galleryPhotoHref } from "./links.ts";
+import { galleryPhotoHref, requestAddress } from "./links.ts";
 import {
 	type RequestLink,
 	type RequestSearch,
@@ -568,7 +568,7 @@ export function requestPageData(
 			theme,
 			flash: view,
 			hasFlash,
-			booking: bookingContextOf(studio, artistViews, artists, null, search.ref),
+			booking: bookingContextOf(studio, artistViews, artists, null, search),
 		};
 	}
 	// The artist asked for, else the piece's own while they take new work
@@ -608,13 +608,7 @@ export function requestPageData(
 		theme,
 		flash: found ? found.view : null,
 		hasFlash,
-		booking: bookingContextOf(
-			studio,
-			artistViews,
-			artists,
-			artwork,
-			search.ref,
-		),
+		booking: bookingContextOf(studio, artistViews, artists, artwork, search),
 	};
 }
 
@@ -630,7 +624,7 @@ function bookingContextOf(
 	artists: readonly ArtistView[],
 	raw: readonly Artist[],
 	artwork: (BookingArtwork & { artistSlug?: string }) | null,
-	referral?: string,
+	search: RequestSearch,
 ): BookingContext {
 	// The styles the shown artists list, each once (by slug, which is what is
 	// sent), checked as the gallery's filter reads them.
@@ -660,7 +654,8 @@ function bookingContextOf(
 			timeZone: typeof studio.timezone === "string" ? studio.timezone : "UTC",
 		},
 		artwork: artwork ? (piece as BookingArtwork) : null,
-		...(referral ? { referral } : {}),
+		...(search.ref ? { referral: search.ref } : {}),
+		address: requestAddress(search),
 	};
 }
 

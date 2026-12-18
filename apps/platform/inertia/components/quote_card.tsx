@@ -420,8 +420,10 @@ export function RevisePanel({
 
 /**
  * Issues the first quote or a revision. A revision starts from the current
- * quote; a first quote's deposit follows the studio's default percentage
- * until staff change it. The first quote sits in the Next step card; a
+ * quote; a first quote's price starts from the flash listing's when the client
+ * asked for a priced design (`form.startingPrice`), and its deposit follows
+ * the studio's default percentage until staff change it. Nothing is issued
+ * until staff press the button. The first quote sits in the Next step card; a
  * revision opens in a sheet (`sheet`).
  */
 export function QuoteForm({
@@ -438,8 +440,9 @@ export function QuoteForm({
 	const tenant = useTenant();
 	const designTaken = useDesignTaken();
 	const [kind, setKind] = useState<Kind>(quote?.kind ?? "fixed");
+	const startingPrice = quote === null ? form.startingPrice : null;
 	const [fixedPrice, setFixedPrice] = useState(
-		quote?.fixedPrice?.toString() ?? "",
+		(quote?.fixedPrice ?? startingPrice?.amount)?.toString() ?? "",
 	);
 	const [hourlyRate, setHourlyRate] = useState(
 		quote?.hourlyRate?.toString() ?? "",
@@ -528,7 +531,17 @@ export function QuoteForm({
 								value={fixedPrice}
 								onChange={(event) => setFixedPrice(event.target.value)}
 								aria-invalid={!!errors.fixedPrice}
+								aria-describedby={
+									startingPrice ? "fixedPrice-source" : undefined
+								}
 							/>
+							{startingPrice && (
+								<FieldDescription id="fixedPrice-source">
+									The flash design was listed at {startingPrice.amountText} when
+									the client asked for it. Change it if this tattoo needs a
+									different price.
+								</FieldDescription>
+							)}
 							{errors.fixedPrice && (
 								<FieldError>{errors.fixedPrice}</FieldError>
 							)}

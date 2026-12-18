@@ -115,6 +115,7 @@ test.group("Project page", (group) => {
 			maxDate: DateTime.fromISO(todayIn(KTM))
 				.plus({ years: 1 })
 				.toFormat("yyyy-MM-dd"),
+			startingPrice: null,
 		});
 	});
 
@@ -611,6 +612,62 @@ test.group("Project page: the original request", (group) => {
 			await client.get(page(plainProject.id)).withInertia().loginAs(owner)
 		).inertiaProps;
 		assert.isNull(plain.flash);
+	});
+
+	test("the first quote starts from the price the flash request kept, not the listing's price now; a revision and any other request don't", async ({
+		client,
+		assert,
+	}) => {
+		const { owner, tenant } = await studioWithOwner();
+		const made = await inTenant(tenant, async () => {
+			const design = await addFlashDesign(
+				tenant,
+				await makeArtist(tenant, "asha"),
+				{ price: 900_000 },
+			);
+			const customer = await makeClient(tenant);
+			const projectFor = async (over: {
+				flashDesignId?: string;
+				flashPrice?: number;
+			}) => {
+				const inquiry = await makeInquiry(tenant, customer, {
+					status: "accepted",
+					decidedAt: DateTime.utc(),
+					...over,
+				});
+				return makeProject(tenant, customer, {
+					inquiryId: inquiry.id,
+					flashDesignId: over.flashDesignId ?? null,
+				});
+			};
+			const quoted = await projectFor({
+				flashDesignId: design.id,
+				flashPrice: 500_000,
+			});
+			await makeQuote(tenant, quoted);
+			return {
+				priced: await projectFor({
+					flashDesignId: design.id,
+					flashPrice: 500_000,
+				}),
+				unpriced: await projectFor({ flashDesignId: design.id }),
+				general: await projectFor({}),
+				atTheDesk: await makeProject(tenant, customer),
+				quoted,
+			};
+		});
+		const startingPrice = async (project: { id: string }) =>
+			(await client.get(page(project.id)).withInertia().loginAs(owner))
+				.inertiaProps.form.startingPrice;
+
+		assert.deepEqual(await startingPrice(made.priced), {
+			amount: 5_000,
+			amountText: "NPR 5,000",
+		});
+		assert.isNull(await startingPrice(made.unpriced));
+		assert.isNull(await startingPrice(made.general));
+		assert.isNull(await startingPrice(made.atTheDesk));
+		assert.isNull(await startingPrice(made.quoted));
 	});
 
 	test("the claiming project shows 'here'; another open project for the design 'taken'; a closed one 'none'; a repeatable design 'none'", async ({

@@ -1410,6 +1410,12 @@ const routes = {
     tokens: [{"old":"/api/v1/tenants/:tenant/inquiries","type":0,"val":"api","end":""},{"old":"/api/v1/tenants/:tenant/inquiries","type":0,"val":"v1","end":""},{"old":"/api/v1/tenants/:tenant/inquiries","type":0,"val":"tenants","end":""},{"old":"/api/v1/tenants/:tenant/inquiries","type":1,"val":"tenant","end":""},{"old":"/api/v1/tenants/:tenant/inquiries","type":0,"val":"inquiries","end":""}],
     types: placeholder as Registry['api.v1.inquiries.store']['types'],
   },
+  'api.v1.inquiry_status.show': {
+    methods: ["GET","HEAD"],
+    pattern: '/api/v1/tenants/:tenant/inquiry-status',
+    tokens: [{"old":"/api/v1/tenants/:tenant/inquiry-status","type":0,"val":"api","end":""},{"old":"/api/v1/tenants/:tenant/inquiry-status","type":0,"val":"v1","end":""},{"old":"/api/v1/tenants/:tenant/inquiry-status","type":0,"val":"tenants","end":""},{"old":"/api/v1/tenants/:tenant/inquiry-status","type":1,"val":"tenant","end":""},{"old":"/api/v1/tenants/:tenant/inquiry-status","type":0,"val":"inquiry-status","end":""}],
+    types: placeholder as Registry['api.v1.inquiry_status.show']['types'],
+  },
   'api.v1.deposits.show': {
     methods: ["GET","HEAD"],
     pattern: '/api/v1/tenants/:tenant/deposits/:token',

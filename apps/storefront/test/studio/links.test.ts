@@ -8,6 +8,7 @@ import {
 	linkRel,
 	mailtoLink,
 	mapsLink,
+	requestAddress,
 	requestHref,
 	safeHttpsUrl,
 	safeImageUrl,
@@ -173,6 +174,23 @@ describe("requestHref", () => {
 		assert.equal(requestHref({ artist: "sita" }), "/book?artist=sita");
 		assert.ok(isAllowedHref(requestHref({})));
 		assert.ok(isAllowedHref(requestHref({ artist: "sita" })));
+	});
+
+	test("requestAddress is the page as it was asked for: the design, or the artist and the piece, with Discover's referral", () => {
+		const flash = "0199f000-0000-7000-8000-000000000001";
+		for (const [search, address] of [
+			[{}, "/book"],
+			[{ flash }, `/book?flash=${flash}`],
+			[{ flash, ref: "a.b" }, `/book?flash=${flash}&ref=a.b`],
+			[
+				{ artist: "sita", artwork: flash },
+				`/book?artist=sita&artwork=${flash}`,
+			],
+			[{ ref: "a.b" }, "/book?ref=a.b"],
+		] as const) {
+			assert.equal(requestAddress(search), address);
+			assert.ok(isAllowedHref(address));
+		}
 	});
 });
 

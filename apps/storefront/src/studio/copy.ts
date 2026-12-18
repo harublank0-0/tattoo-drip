@@ -189,6 +189,18 @@ export const studioCopy = {
 		closedTitle: "Inquiries at {studio}",
 		closedTitleArtist: "Inquiries for {name} at {studio}",
 		closedDescription: "{who} isn't taking new inquiries right now.",
+		/** Where the request form goes, while it loads and when it can't. */
+		form: {
+			loading: "Loading the request form…",
+			slow: "Taking too long?",
+			retry: "Try again",
+			noScript:
+				"The request form needs JavaScript. Send your request by message instead.",
+			failed: "The request form didn't load.",
+			failedHint:
+				"Check your connection and try again, or send your request by message.",
+			designKept: "The design you picked stays picked.",
+		},
 	},
 	/**
 	 * Flash designs (TAT-129): the home and artist sections, /flash, a

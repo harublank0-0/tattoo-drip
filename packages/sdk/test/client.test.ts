@@ -7,6 +7,8 @@ import {
 	type GalleryPhoto,
 	INQUIRY_CHALLENGE_ACTION,
 	INQUIRY_HONEYPOT_FIELD,
+	INQUIRY_TOKEN_HEADER,
+	type InquiryStatus,
 	isTattooApiError,
 	REVIEW_CHALLENGE_ACTION,
 	REVIEW_TOKEN_HEADER,
@@ -614,6 +616,52 @@ describe("inquiries.create", () => {
 	test("names the widget's action and the honeypot field for the form", () => {
 		assert.equal(INQUIRY_CHALLENGE_ACTION, "inquiry");
 		assert.equal(INQUIRY_HONEYPOT_FIELD, "website");
+	});
+});
+
+describe("inquiries.status", () => {
+	const TOKEN = "S".repeat(43);
+	const STATUS: InquiryStatus = {
+		reference: "K7MP3Q",
+		submittedAt: "2026-12-18T06:00:00.000Z",
+		state: "received",
+		artistName: "Sita",
+		preferredDates: "Sat 2 Jan, mornings",
+		nextSession: null,
+	};
+
+	test("the token rides in X-Inquiry-Token, never in the URL", async () => {
+		const { calls, fetch } = fakeFetch(() => json(200, { data: STATUS }));
+
+		assert.deepEqual(await client(fetch).inquiries.status(TOKEN), STATUS);
+
+		assert.equal(
+			calls[0].url,
+			"https://api.example.com/api/v1/tenants/api-needle-32/inquiry-status",
+		);
+		assert.equal(calls[0].init.method ?? "GET", "GET");
+		assert.equal(
+			new Headers(calls[0].init.headers).get(INQUIRY_TOKEN_HEADER),
+			TOKEN,
+		);
+		assert.equal(calls[0].init.credentials, "omit");
+	});
+
+	test("a link that doesn't work is a not_found TattooApiError without the token", async () => {
+		const { fetch } = fakeFetch(() =>
+			json(404, { error: { code: "not_found", message: "Not found." } }),
+		);
+
+		await assert.rejects(
+			() => client(fetch).inquiries.status(TOKEN),
+			(error) => {
+				assert.ok(isTattooApiError(error));
+				assert.equal(error.status, 404);
+				assert.ok(!JSON.stringify(error).includes(TOKEN));
+				assert.ok(!String(error.stack).includes(TOKEN));
+				return true;
+			},
+		);
 	});
 });
 

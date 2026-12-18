@@ -935,7 +935,8 @@ export interface paths {
          *     and up to 5 reference images (JPEG, PNG or WebP, 10 MB each and
          *     20 MB for the whole request); any other body is a 415. The studio
          *     finds the person by phone; the answer is the same whether or not it
-         *     knew the number, and says nothing but the new inquiry's id. Never
+         *     knew the number, and says nothing but the new inquiry's id, its
+         *     reference and the token of its private status link. Never
          *     cached. Under an old slug it is a 404: send it to the current slug,
          *     which `getStudio` names.
          *
@@ -973,6 +974,48 @@ export interface paths {
          *     up to a day for one phone number).
          */
         post: operations["createInquiry"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/tenants/{tenant}/inquiry-status": {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The status link's secret: `createInquiry`'s `statusToken`, the
+                 *     fragment of `https://<studio>/request-status#<token>`. Sent as a
+                 *     header so it never appears in a URL the API sees or logs. A bearer
+                 *     secret: never log it, put it in a path or a query string, or send it
+                 *     to analytics.
+                 */
+                "X-Inquiry-Token": components["parameters"]["InquiryToken"];
+            };
+            path: {
+                /**
+                 * @description Tenant slug (also its subdomain), matched exactly: never case-folded.
+                 *     A tenant's old slugs answer reads (GET, HEAD) like its current slug,
+                 *     and the tenant resource names the current one. Any other method under
+                 *     an old slug is a 404, so writes must use the current slug.
+                 */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        /**
+         * Where a request stands, through its private status link
+         * @description What the client who sent an inquiry may see of it: its reference, the
+         *     artist and dates it asked for, how far the studio has got, and the
+         *     confirmed session. Never the studio's notes, a price, the contact
+         *     details or the idea as it was written. Never cached. Every link that
+         *     doesn't work (unknown, expired, another studio's, or its inquiry gone)
+         *     is the same 404. Rate-limited per address and per link.
+         */
+        get: operations["getInquiryStatus"];
+        put?: never;
+        post?: never;
         delete?: never;
         options?: never;
         head?: never;
@@ -2547,6 +2590,61 @@ export interface components {
              * @example K7MP3Q
              */
             reference: string;
+            /**
+             * @description The secret of the request's private status link, given here once
+             *     and never again. Give the person
+             *     `https://<studio>/request-status#<statusToken>` to keep;
+             *     `getInquiryStatus` reads the status with it for 12 months. A
+             *     bearer secret: never log it or send it to analytics.
+             */
+            statusToken: string;
+        };
+        /**
+         * @description How far a request has got: `received` (the studio hasn't answered
+         *     yet), `reviewing` (it took the request on and is working out the
+         *     price), `quoted` (it has a price for the client to accept),
+         *     `on_hold` (paused before booking), `deposit_pending` (accepted; the
+         *     deposit or the session's time is still to come), `booked`,
+         *     `in_progress`, `healing`, `completed`, or `closed` (it won't go
+         *     ahead: the answer never says why; the client asks the studio).
+         * @enum {string}
+         */
+        InquiryStatusState: "received" | "reviewing" | "quoted" | "on_hold" | "deposit_pending" | "booked" | "in_progress" | "healing" | "completed" | "closed";
+        InquiryStatus: {
+            /**
+             * @description The request's reference, as `InquiryReceipt` gave it.
+             * @example K7MP3Q
+             */
+            reference: string;
+            /**
+             * Format: date-time
+             * @description When the request was sent, as a UTC instant. Show it in the studio's `timezone` (getStudio).
+             */
+            submittedAt: string;
+            state: components["schemas"]["InquiryStatusState"];
+            /** @description The artist who has the work, or while nobody does the one the client asked for; null for none. */
+            artistName: string | null;
+            /** @description The dates the client asked for, as they were sent. Preferences, never a booking. */
+            preferredDates: string;
+            /**
+             * @description The next session the studio has confirmed: a tattoo or touch-up
+             *     only once the request is booked (before that its time may still
+             *     change), a consultation as soon as it is scheduled. Null when there
+             *     is none.
+             */
+            nextSession: components["schemas"]["InquiryStatusSession"] | null;
+        };
+        InquiryStatusSession: {
+            /** @enum {string} */
+            kind: "consultation" | "tattoo" | "touch_up";
+            /**
+             * Format: date-time
+             * @description When it starts, as a UTC instant. Show it in the studio's `timezone` (getStudio).
+             * @example 2026-10-24T05:15:00.000Z
+             */
+            startsAt: string;
+            /** @description The session's own artist; null when that profile was deleted. */
+            artistName: string | null;
         };
         /**
          * @description What the deposit page says: `due` (pay, then send a screenshot),
@@ -3014,6 +3112,14 @@ export interface components {
          *     or send it to analytics.
          */
         DepositToken: string;
+        /**
+         * @description The status link's secret: `createInquiry`'s `statusToken`, the
+         *     fragment of `https://<studio>/request-status#<token>`. Sent as a
+         *     header so it never appears in a URL the API sees or logs. A bearer
+         *     secret: never log it, put it in a path or a query string, or send it
+         *     to analytics.
+         */
+        InquiryToken: string;
         /**
          * @description The review link's secret: the fragment of the link the studio sent
          *     (`https://<studio>/review#<token>`). Sent as a header so it never
@@ -4235,7 +4341,7 @@ export interface operations {
             };
         };
         responses: {
-            /** @description Received. The studio replies on WhatsApp or Viber; the answer carries the request's reference. */
+            /** @description Received. The studio replies on WhatsApp or Viber; the answer carries the request's reference and its status link's token. */
             201: {
                 headers: {
                     "Cache-Control": components["headers"]["CacheControl"];
@@ -4281,6 +4387,49 @@ export interface operations {
                     "application/json": components["schemas"]["ErrorResponse"];
                 };
             };
+            default: components["responses"]["Error"];
+        };
+    };
+    getInquiryStatus: {
+        parameters: {
+            query?: never;
+            header: {
+                /**
+                 * @description The status link's secret: `createInquiry`'s `statusToken`, the
+                 *     fragment of `https://<studio>/request-status#<token>`. Sent as a
+                 *     header so it never appears in a URL the API sees or logs. A bearer
+                 *     secret: never log it, put it in a path or a query string, or send it
+                 *     to analytics.
+                 */
+                "X-Inquiry-Token": components["parameters"]["InquiryToken"];
+            };
+            path: {
+                /**
+                 * @description Tenant slug (also its subdomain), matched exactly: never case-folded.
+                 *     A tenant's old slugs answer reads (GET, HEAD) like its current slug,
+                 *     and the tenant resource names the current one. Any other method under
+                 *     an old slug is a 404, so writes must use the current slug.
+                 */
+                tenant: components["parameters"]["Tenant"];
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description The request's status */
+            200: {
+                headers: {
+                    "Cache-Control": components["headers"]["CacheControl"];
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": {
+                        data: components["schemas"]["InquiryStatus"];
+                    };
+                };
+            };
+            404: components["responses"]["NotFound"];
+            429: components["responses"]["RateLimited"];
             default: components["responses"]["Error"];
         };
     };

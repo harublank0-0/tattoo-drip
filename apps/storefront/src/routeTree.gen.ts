@@ -19,6 +19,7 @@ import { Route as FaqRouteImport } from './routes/faq'
 import { Route as FreshInkRouteImport } from './routes/fresh-ink'
 import { Route as PoliciesRouteImport } from './routes/policies'
 import { Route as RequestRouteImport } from './routes/request'
+import { Route as RequestStatusRouteImport } from './routes/request-status'
 import { Route as ReviewRouteImport } from './routes/review'
 import { Route as ReviewsRouteImport } from './routes/reviews'
 import { Route as RobotsDottxtRouteImport } from './routes/robots[.]txt'
@@ -80,6 +81,11 @@ const PoliciesRoute = PoliciesRouteImport.update({
 const RequestRoute = RequestRouteImport.update({
   id: '/request',
   path: '/request',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const RequestStatusRoute = RequestStatusRouteImport.update({
+  id: '/request-status',
+  path: '/request-status',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReviewRoute = ReviewRouteImport.update({
@@ -154,6 +160,7 @@ export interface FileRoutesByFullPath {
   '/fresh-ink': typeof FreshInkRoute
   '/policies': typeof PoliciesRoute
   '/request': typeof RequestRoute
+  '/request-status': typeof RequestStatusRoute
   '/review': typeof ReviewRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -178,6 +185,7 @@ export interface FileRoutesByTo {
   '/fresh-ink': typeof FreshInkRoute
   '/policies': typeof PoliciesRoute
   '/request': typeof RequestRoute
+  '/request-status': typeof RequestStatusRoute
   '/review': typeof ReviewRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -203,6 +211,7 @@ export interface FileRoutesById {
   '/fresh-ink': typeof FreshInkRoute
   '/policies': typeof PoliciesRoute
   '/request': typeof RequestRoute
+  '/request-status': typeof RequestStatusRoute
   '/review': typeof ReviewRoute
   '/reviews': typeof ReviewsRoute
   '/robots.txt': typeof RobotsDottxtRoute
@@ -229,6 +238,7 @@ export interface FileRouteTypes {
     | '/fresh-ink'
     | '/policies'
     | '/request'
+    | '/request-status'
     | '/review'
     | '/reviews'
     | '/robots.txt'
@@ -253,6 +263,7 @@ export interface FileRouteTypes {
     | '/fresh-ink'
     | '/policies'
     | '/request'
+    | '/request-status'
     | '/review'
     | '/reviews'
     | '/robots.txt'
@@ -277,6 +288,7 @@ export interface FileRouteTypes {
     | '/fresh-ink'
     | '/policies'
     | '/request'
+    | '/request-status'
     | '/review'
     | '/reviews'
     | '/robots.txt'
@@ -302,6 +314,7 @@ export interface RootRouteChildren {
   FreshInkRoute: typeof FreshInkRoute
   PoliciesRoute: typeof PoliciesRoute
   RequestRoute: typeof RequestRoute
+  RequestStatusRoute: typeof RequestStatusRoute
   ReviewRoute: typeof ReviewRoute
   ReviewsRoute: typeof ReviewsRoute
   RobotsDottxtRoute: typeof RobotsDottxtRoute
@@ -386,6 +399,13 @@ declare module '@tanstack/react-router' {
       path: '/request'
       fullPath: '/request'
       preLoaderRoute: typeof RequestRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/request-status': {
+      id: '/request-status'
+      path: '/request-status'
+      fullPath: '/request-status'
+      preLoaderRoute: typeof RequestStatusRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/review': {
@@ -486,6 +506,7 @@ const rootRouteChildren: RootRouteChildren = {
   FreshInkRoute: FreshInkRoute,
   PoliciesRoute: PoliciesRoute,
   RequestRoute: RequestRoute,
+  RequestStatusRoute: RequestStatusRoute,
   ReviewRoute: ReviewRoute,
   ReviewsRoute: ReviewsRoute,
   RobotsDottxtRoute: RobotsDottxtRoute,

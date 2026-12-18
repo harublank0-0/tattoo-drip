@@ -9,6 +9,7 @@ import {
 	copyReducer,
 	FAILED_MS,
 	resultMs,
+	resultText,
 } from "../../src/deposit/components/copy-button.tsx";
 import { copy } from "../../src/deposit/copy.ts";
 import { attr, tags, textOf } from "./html.ts";
@@ -52,4 +53,17 @@ describe("the copy button's result", () => {
 		);
 		assert.ok(!textOf(html).includes(copy.copyFailed));
 	});
+});
+
+test("a failed copy says what to do instead, in the button's own words when the text isn't on the page", () => {
+	assert.equal(resultText("copied"), "Copied");
+	assert.equal(resultText(null), "");
+	assert.equal(
+		resultText("failed"),
+		"Couldn't copy. Press and hold the text to copy it.",
+	);
+	assert.equal(
+		resultText("failed", "Copy the address instead."),
+		"Copy the address instead.",
+	);
 });

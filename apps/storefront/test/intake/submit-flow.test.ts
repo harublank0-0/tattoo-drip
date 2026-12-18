@@ -29,6 +29,7 @@ const INPUT: CreateInquiryInput = {
 const RECEIPT: InquiryReceipt = {
 	id: "0199f000-0000-7000-8000-000000000057",
 	reference: "K7MP3Q",
+	statusToken: "S".repeat(43),
 };
 
 function setup(

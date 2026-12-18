@@ -126,7 +126,7 @@ test.group("Public API: CORS", () => {
 		);
 		response.assertHeader(
 			"access-control-allow-headers",
-			"accept,content-type,x-challenge-token,x-review-token",
+			"accept,content-type,x-challenge-token,x-inquiry-token,x-review-token",
 		);
 		response.assertHeader("access-control-max-age", "600");
 		assert.isUndefined(response.header("access-control-allow-credentials"));
@@ -150,7 +150,7 @@ test.group("Public API: CORS", () => {
 		response.assertHeader("access-control-allow-origin", STUDIO_PAGE);
 		response.assertHeader(
 			"access-control-allow-headers",
-			"accept,content-type,x-challenge-token,x-review-token",
+			"accept,content-type,x-challenge-token,x-inquiry-token,x-review-token",
 		);
 		assert.isUndefined(response.header("access-control-allow-credentials"));
 		assertNoCookies(response);

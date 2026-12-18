@@ -22,7 +22,7 @@ Select guidance for the current task. Follow ordinary links when needed; this in
 | Platform test setup, narrowing tests, recurring pitfalls | [Platform testing](../apps/platform/docs/testing.md) |
 | Deploying the platform, production settings, the public API checklist, account email, dashboard cookies and domains | [Platform deploy](../apps/platform/docs/deploy.md) |
 | Setting up and running the one production server: server, Cloudflare, settings, first start, updates, backups, restore, troubleshooting | [Server runbook](../deploy/README.md) |
-| Storefront forms, routing, API data and prefetching, the studio page, the intake form, the deposit page, the review page, monitoring, tenants and hosts | [Storefront development](../apps/storefront/docs/development.md) |
+| Storefront forms, routing, API data and prefetching, the studio page, the intake form, the deposit page, the review page, the request status page, monitoring, tenants and hosts | [Storefront development](../apps/storefront/docs/development.md) |
 | Repository exploration, Claude loading behavior, sessions and memory | [Agent workflow](agent-workflow.md) |
 | Maintaining this instruction setup and checking context sizes | [Agent context audit](agent-context-audit.md) |
 | Running commands as an agent: worktrees, Node 24, ports and databases, test pitfalls, opencode setup and permissions | [Agent environment](agent-environment.md) |

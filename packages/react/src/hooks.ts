@@ -80,6 +80,11 @@ export function useCreateInquiry() {
 	return useMutation(tattooMutations.createInquiry(useTattooClient()));
 }
 
+/** Where a request stands, by its status link's token (`useCreateInquiry`'s `statusToken`, the link's fragment). */
+export function useInquiryStatus(token: string) {
+	return useQuery(tattooQueries.inquiryStatus(useTattooClient(), token));
+}
+
 /** A deposit page by its link's token (the fragment of the link the studio sent). */
 export function useDeposit(token: string) {
 	return useQuery(tattooQueries.deposit(useTattooClient(), token));

@@ -47,6 +47,7 @@ export const controllers = {
   PublicDeposits: () => import('#controllers/public_deposits_controller'),
   PublicFlash: () => import('#controllers/public_flash_controller'),
   PublicInquiries: () => import('#controllers/public_inquiries_controller'),
+  PublicInquiryStatus: () => import('#controllers/public_inquiry_status_controller'),
   PublicReviews: () => import('#controllers/public_reviews_controller'),
   PublicStudio: () => import('#controllers/public_studio_controller'),
   PublicStudioReviews: () => import('#controllers/public_studio_reviews_controller'),

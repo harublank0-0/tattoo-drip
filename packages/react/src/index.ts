@@ -34,6 +34,7 @@ export {
 	useFlash,
 	useFlashDesign,
 	useFreshInk,
+	useInquiryStatus,
 	usePlacements,
 	useRemoveReviewMedia,
 	useReorderReviewPost,

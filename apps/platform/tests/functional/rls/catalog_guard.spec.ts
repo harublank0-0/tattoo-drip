@@ -52,6 +52,7 @@ const EXPECTED_POLICIES: Record<string, string[]> = {
 	billing_subscriptions: ["tenant_isolation:ALL"],
 	clients: ["tenant_isolation:ALL"],
 	deposit_links: ["tenant_isolation:ALL"],
+	inquiry_links: ["tenant_isolation:ALL"],
 	// Reviews and Fresh ink (slice 1; the discovery_* policies since slice 4).
 	review_links: ["tenant_isolation:ALL"],
 	client_reviews: [

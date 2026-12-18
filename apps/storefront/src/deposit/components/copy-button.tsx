@@ -29,6 +29,15 @@ export function resultMs(result: CopyResult): number | null {
 	return result === "failed" ? FAILED_MS : null;
 }
 
+/** What the live region says. `failed` says what to do instead when the copied text isn't on the page to press and hold. */
+export function resultText(
+	result: CopyResult,
+	failed: string = copy.copyFailed,
+): string {
+	if (result === "copied") return copy.copied;
+	return result === "failed" ? failed : "";
+}
+
 /**
  * A Copy button and its polite live region (spec ruling 13). `label` is the
  * accessible name and starts with the visible words (WCAG 2.5.3).
@@ -37,10 +46,12 @@ export function CopyButton({
 	text,
 	label,
 	visible,
+	failed,
 }: {
 	text: string;
 	label: string;
 	visible: string;
+	failed?: string;
 }) {
 	const [result, dispatch] = useReducer(copyReducer, null);
 
@@ -66,11 +77,7 @@ export function CopyButton({
 				{visible}
 			</button>
 			<span className="deposit-copied" aria-live="polite">
-				{result === "copied"
-					? copy.copied
-					: result === "failed"
-						? copy.copyFailed
-						: ""}
+				{resultText(result, failed)}
 			</span>
 		</>
 	);

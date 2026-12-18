@@ -5,7 +5,13 @@ import {
 	INQUIRY_HONEYPOT_FIELD,
 	type InquiryReceipt,
 } from "@tattoo-drip/sdk";
-import { useEffect, useReducer, useRef, useState } from "react";
+import {
+	type ComponentProps,
+	useEffect,
+	useReducer,
+	useRef,
+	useState,
+} from "react";
 import {
 	BOOKING_LIMITS,
 	BOOKING_WORDS,
@@ -29,6 +35,7 @@ import {
 	BookingSent,
 	BookingSummary,
 	type RequestSnapshot,
+	tattooText,
 } from "../../booking/components/booking-review.tsx";
 import {
 	ArtistChoice,
@@ -37,6 +44,7 @@ import {
 } from "../../booking/components/booking-steps.tsx";
 import { bookingCopy } from "../../booking/copy.ts";
 import { useAppForm } from "../../components/ui/form.tsx";
+import { requestStatusHref } from "../../request-status/token.ts";
 import { zonedNow } from "../../studio/hours.ts";
 import type { InquiryChannels, InquiryState } from "../../studio/inquiry.ts";
 import { browserCodec } from "../browser-codec.ts";
@@ -193,15 +201,14 @@ export function IntakeForm({
 	/** A photo was refused while Send waited, so nothing was sent. */
 	const [photosStopped, setPhotosStopped] = useState(false);
 	const [blockedUntil, setBlockedUntil] = useState<number | null>(null);
-	const [sentTo, setSentTo] = useState<string | null>(null);
 	const [focus, setFocus] = useState<
 		"summary" | "notice" | "sent" | "step" | null
 	>(null);
-	const [sent, setSent] = useState<{
-		artistName: string | null;
-		dates: string;
-		reference: string;
-	} | null>(null);
+	/** What the receipt shows, kept once the API took the request and the form was cleared. */
+	const [sent, setSent] = useState<Omit<
+		ComponentProps<typeof BookingSent>,
+		"ref" | "studioName"
+	> | null>(null);
 
 	const honeypot = useRef<HTMLInputElement>(null);
 	const challengeBox = useRef<HTMLDivElement>(null);
@@ -414,12 +421,18 @@ export function IntakeForm({
 			);
 			if (result.kind === "busy") return;
 			if (result.kind === "sent") {
+				const snapshot = snapshotOf(values);
+				const status = requestStatusHref(result.receipt.statusToken);
 				setSent({
-					artistName: snapshotOf(values).artistName,
+					phone: values.contactPhone.trim(),
+					artistName: snapshot.artistName,
 					dates: intake.preferredDates,
+					idea: intake.idea,
+					tattoo: tattooText(snapshot),
+					photoCount: photos.length,
 					reference: result.receipt.reference,
+					statusUrl: status ? `${window.location.origin}${status}` : null,
 				});
-				setSentTo(values.contactPhone.trim());
 				form.reset();
 				dispatch({ type: "cleared" });
 				setFocus("sent");
@@ -581,17 +594,8 @@ export function IntakeForm({
 		return () => window.clearTimeout(timer);
 	}, [blockedUntil]);
 
-	if (sentTo !== null) {
-		return (
-			<BookingSent
-				ref={sentRef}
-				studioName={studioName}
-				phone={sentTo}
-				artistName={sent?.artistName ?? null}
-				dates={sent?.dates ?? ""}
-				reference={sent?.reference ?? null}
-			/>
-		);
+	if (sent !== null) {
+		return <BookingSent ref={sentRef} studioName={studioName} {...sent} />;
 	}
 
 	const busy = phase !== "idle";
