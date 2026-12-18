@@ -14,8 +14,8 @@ info:
       credentials: every studio page, the dashboard and Discover. An allowed
       `Origin` is echoed in `Access-Control-Allow-Origin` (never `*`), and
       every response carries `Vary: Origin`; GET, HEAD, POST, PUT and DELETE
-      with the `Accept`, `Content-Type`, `X-Challenge-Token` and
-      `X-Review-Token` request headers.
+      with the `Accept`, `Content-Type`, `X-Challenge-Token`,
+      `X-Inquiry-Token` and `X-Review-Token` request headers.
       `Retry-After` is readable. A server-side caller sends no `Origin` and
       needs no CORS.
     - **Tenant from the path.** Tenant endpoints live under
@@ -1201,7 +1201,8 @@ paths:
         and up to 5 reference images (JPEG, PNG or WebP, 10 MB each and
         20 MB for the whole request); any other body is a 415. The studio
         finds the person by phone; the answer is the same whether or not it
-        knew the number, and says nothing but the new inquiry's id. Never
+        knew the number, and says nothing but the new inquiry's id, its
+        reference and the token of its private status link. Never
         cached. Under an old slug it is a 404: send it to the current slug,
         which `getStudio` names.
 
@@ -1247,7 +1248,7 @@ paths:
                 contentType: image/jpeg, image/png, image/webp
       responses:
         "201":
-          description: Received. The studio replies on WhatsApp or Viber; the answer carries the request's reference.
+          description: Received. The studio replies on WhatsApp or Viber; the answer carries the request's reference and its status link's token.
           headers:
             Cache-Control: { $ref: "#/components/headers/CacheControl" }
           content:
@@ -1280,6 +1281,38 @@ paths:
           content:
             application/json:
               schema: { $ref: "#/components/schemas/ErrorResponse" }
+        default: { $ref: "#/components/responses/Error" }
+
+  /tenants/{tenant}/inquiry-status:
+    parameters:
+      - $ref: "#/components/parameters/Tenant"
+      - $ref: "#/components/parameters/InquiryToken"
+    get:
+      operationId: getInquiryStatus
+      tags: [MVP]
+      summary: Where a request stands, through its private status link
+      description: |
+        What the client who sent an inquiry may see of it: its reference, the
+        artist and dates it asked for, how far the studio has got, and the
+        confirmed session. Never the studio's notes, a price, the contact
+        details or the idea as it was written. Never cached. Every link that
+        doesn't work (unknown, expired, another studio's, or its inquiry gone)
+        is the same 404. Rate-limited per address and per link.
+      responses:
+        "200":
+          description: The request's status
+          headers:
+            Cache-Control: { $ref: "#/components/headers/CacheControl" }
+          content:
+            application/json:
+              schema:
+                type: object
+                required: [data]
+                additionalProperties: false
+                properties:
+                  data: { $ref: "#/components/schemas/InquiryStatus" }
+        "404": { $ref: "#/components/responses/NotFound" }
+        "429": { $ref: "#/components/responses/RateLimited" }
         default: { $ref: "#/components/responses/Error" }
 
   /tenants/{tenant}/deposits/{token}:
@@ -1766,6 +1799,19 @@ components:
         The deposit link's secret: the fragment of the link the studio sent
         (`https://<studio>/deposit#<token>`). A bearer secret: never log it
         or send it to analytics.
+      schema:
+        type: string
+        pattern: "^[A-Za-z0-9_-]{43}$"
+    InquiryToken:
+      name: X-Inquiry-Token
+      in: header
+      required: true
+      description: |
+        The status link's secret: `createInquiry`'s `statusToken`, the
+        fragment of `https://<studio>/request-status#<token>`. Sent as a
+        header so it never appears in a URL the API sees or logs. A bearer
+        secret: never log it, put it in a path or a query string, or send it
+        to analytics.
       schema:
         type: string
         pattern: "^[A-Za-z0-9_-]{43}$"
@@ -3282,7 +3328,7 @@ components:
 
     InquiryReceipt:
       type: object
-      required: [id, reference]
+      required: [id, reference, statusToken]
       additionalProperties: false
       properties:
         id: { type: string, format: uuid, description: The new inquiry. Nothing in the public API reads it back. }
@@ -3294,6 +3340,83 @@ components:
             you message the studio. The deposit page shows the same code
             later. Nothing in the public API reads an inquiry back by it.
           examples: [K7MP3Q]
+        statusToken:
+          type: string
+          pattern: "^[A-Za-z0-9_-]{43}$"
+          description: |
+            The secret of the request's private status link, given here once
+            and never again. Give the person
+            `https://<studio>/request-status#<statusToken>` to keep;
+            `getInquiryStatus` reads the status with it for 12 months. A
+            bearer secret: never log it or send it to analytics.
+
+    InquiryStatusState:
+      type: string
+      description: |
+        How far a request has got: `received` (the studio hasn't answered
+        yet), `reviewing` (it took the request on and is working out the
+        price), `quoted` (it has a price for the client to accept),
+        `on_hold` (paused before booking), `deposit_pending` (accepted; the
+        deposit or the session's time is still to come), `booked`,
+        `in_progress`, `healing`, `completed`, or `closed` (it won't go
+        ahead: the answer never says why; the client asks the studio).
+      enum:
+        - received
+        - reviewing
+        - quoted
+        - on_hold
+        - deposit_pending
+        - booked
+        - in_progress
+        - healing
+        - completed
+        - closed
+
+    InquiryStatus:
+      type: object
+      required: [reference, submittedAt, state, artistName, preferredDates, nextSession]
+      additionalProperties: false
+      properties:
+        reference:
+          type: string
+          pattern: "^[2-9ABCDEFGHJKMNPQRSTVWXYZ]{6}$"
+          description: The request's reference, as `InquiryReceipt` gave it.
+          examples: [K7MP3Q]
+        submittedAt:
+          type: string
+          format: date-time
+          description: When the request was sent, as a UTC instant. Show it in the studio's `timezone` (getStudio).
+        state: { $ref: "#/components/schemas/InquiryStatusState" }
+        artistName:
+          type: [string, "null"]
+          description: The artist who has the work, or while nobody does the one the client asked for; null for none.
+        preferredDates:
+          type: string
+          description: The dates the client asked for, as they were sent. Preferences, never a booking.
+        nextSession:
+          description: |
+            The next session the studio has confirmed: a tattoo or touch-up
+            only once the request is booked (before that its time may still
+            change), a consultation as soon as it is scheduled. Null when there
+            is none.
+          oneOf:
+            - $ref: "#/components/schemas/InquiryStatusSession"
+            - type: "null"
+
+    InquiryStatusSession:
+      type: object
+      required: [kind, startsAt, artistName]
+      additionalProperties: false
+      properties:
+        kind: { type: string, enum: [consultation, tattoo, touch_up] }
+        startsAt:
+          type: string
+          format: date-time
+          description: When it starts, as a UTC instant. Show it in the studio's `timezone` (getStudio).
+          examples: ["2026-10-24T05:15:00.000Z"]
+        artistName:
+          type: [string, "null"]
+          description: The session's own artist; null when that profile was deleted.
 
     DepositState:
       type: string

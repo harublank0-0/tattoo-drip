@@ -161,7 +161,7 @@ test.group("Public API: POST /inquiries across studios", (group) => {
 		);
 		preflight.assertHeader(
 			"access-control-allow-headers",
-			"accept,content-type,x-challenge-token,x-review-token",
+			"accept,content-type,x-challenge-token,x-inquiry-token,x-review-token",
 		);
 		assert.isUndefined(preflight.header("access-control-allow-credentials"));
 		assertNoCookies(preflight);

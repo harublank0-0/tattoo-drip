@@ -7,6 +7,7 @@
 import type { InferData, InferVariants } from '@adonisjs/core/types/transformers'
 import type { InferSharedProps, InferFlashData } from '@adonisjs/inertia/types'
 import type InquiryReceiptTransformer from '#transformers/inquiry_receipt_transformer'
+import type InquiryStatusTransformer from '#transformers/inquiry_status_transformer'
 import type PublicArtistTransformer from '#transformers/public_artist_transformer'
 import type PublicDepositTransformer from '#transformers/public_deposit_transformer'
 import type PublicFlashDesignTransformer from '#transformers/public_flash_design_transformer'
@@ -23,6 +24,10 @@ export namespace Data {
   export type InquiryReceipt = InferData<InquiryReceiptTransformer>
   export namespace InquiryReceipt {
     export type Variants = InferVariants<InquiryReceiptTransformer>
+  }
+  export type InquiryStatus = InferData<InquiryStatusTransformer>
+  export namespace InquiryStatus {
+    export type Variants = InferVariants<InquiryStatusTransformer>
   }
   export type PublicArtist = InferData<PublicArtistTransformer>
   export namespace PublicArtist {

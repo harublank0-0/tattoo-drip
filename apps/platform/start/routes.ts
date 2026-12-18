@@ -1254,6 +1254,13 @@ router
 					.post("/inquiries", [controllers.PublicInquiries, "store"])
 					.use(middleware.intakeGuard())
 					.as("api.v1.inquiries.store");
+				// A request's status through its private link: the token rides in
+				// the X-Inquiry-Token header, never the URL. Rate-limited per address
+				// and per token; never cached.
+				router
+					.get("/inquiry-status", [controllers.PublicInquiryStatus, "show"])
+					.use(middleware.inquiryStatusGuard())
+					.as("api.v1.inquiry_status.show");
 				// The deposit page through a link's token (TAT-65): 43 base64url
 				// characters, anything else is the router's 404 without a query.
 				// Rate-limited per address and per token; never cached.

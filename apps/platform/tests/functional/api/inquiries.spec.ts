@@ -45,7 +45,7 @@ test.group("Public API: POST /inquiries", (group) => {
 	group.each.setup(() => testUtils.db().wrapInGlobalTransaction());
 	group.each.teardown(() => queue.restore());
 
-	test("takes an inquiry: 201 with only the new id and its reference, no-store, no cookie, the alert queued", async ({
+	test("takes an inquiry: 201 with only the new id, its reference and its status token, no-store, no cookie, the alert queued", async ({
 		client,
 		assert,
 	}) => {
@@ -56,10 +56,10 @@ test.group("Public API: POST /inquiries", (group) => {
 			await png(),
 		]);
 
-		const { id, reference } = response.body().data;
+		const { id, reference, statusToken } = response.body().data;
 		assert.match(id, UUID);
 		assert.match(reference, REFERENCE_CODE_PATTERN);
-		assertApiData(response, { id, reference }, 201);
+		assertApiData(response, { id, reference, statusToken }, 201);
 		response.assertHeader("cache-control", "no-store");
 		assertApiHeaders(response);
 		const { inquiries, images } = await saved(tenant);
@@ -134,7 +134,11 @@ test.group("Public API: POST /inquiries", (group) => {
 
 		response.assertStatus(201);
 		// The same answer as for a new phone: nothing says the number was known.
-		assert.deepEqual(Object.keys(response.body().data), ["id", "reference"]);
+		assert.deepEqual(Object.keys(response.body().data), [
+			"id",
+			"reference",
+			"statusToken",
+		]);
 		const { inquiries } = await saved(tenant);
 		assert.equal(inquiries[0].clientId, existing.id);
 		assert.equal(inquiries[0].contactEmail, "maya@example.com");
@@ -174,6 +178,7 @@ test.group("Public API: POST /inquiries", (group) => {
 		assert.deepEqual(Object.keys(response.body().data).sort(), [
 			"id",
 			"reference",
+			"statusToken",
 		]);
 		assert.equal(response.body().data.reference, inquiries[0].referenceCode);
 	});

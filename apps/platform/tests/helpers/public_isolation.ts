@@ -28,6 +28,7 @@ export function publicMarkers(studio: Studio): string[] {
 		studio.newInquiry.id,
 		studio.depositProject.id,
 		studio.depositReferenceCode,
+		studio.inquiryReferenceCode,
 		// The review page (Reviews and Fresh ink): its draft post's photo.
 		studio.clientPostPhoto.id,
 		// The studio page's reviews and Fresh ink (slice 3): their own ids.

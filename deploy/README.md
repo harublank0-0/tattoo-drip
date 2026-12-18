@@ -759,16 +759,16 @@ From this release on, Reviews and Fresh ink is always on: clients post reviews, 
    ```
 
    No `https://tattoodrip.app`: the D11 rollback window is closed (3.2). Then the CORS check there, with a studio page's origin and, for the dashboard, `Origin: https://app.tattoodrip.app`. If the check shows the wildcard isn't honoured, 3.2 says what to do.
-2. **No log line records the review link's token.** It travels in the `X-Review-Token` header, never in a URL, and nginx logs no request headers but the user agent:
+2. **No log line records a private link's token.** A review link's travels in the `X-Review-Token` header and a request's status link's in `X-Inquiry-Token`, never in a URL, and nginx logs no request headers but the user agent:
 
    ```bash
    grep -n 'log_format' /srv/tattoo-drip/app/deploy/nginx/common.conf
    ```
 
-   **You should see:** one `log_format main` line whose only header variable is `$http_user_agent`. If you log anywhere else (a proxy or a log service in front of the server), it must not record that header either. After the deploy, once a review page has been opened:
+   **You should see:** one `log_format main` line whose only header variable is `$http_user_agent`. If you log anywhere else (a proxy or a log service in front of the server), it must not record those headers either. After the deploy, once a review page and a request's status page have been opened:
 
    ```bash
-   docker compose -f /srv/tattoo-drip/app/deploy/compose.yml logs nginx web worker | grep -ci 'x-review-token'
+   docker compose -f /srv/tattoo-drip/app/deploy/compose.yml logs nginx web worker | grep -ciE 'x-(review|inquiry)-token'
    ```
 
    **You should see:** `0`.

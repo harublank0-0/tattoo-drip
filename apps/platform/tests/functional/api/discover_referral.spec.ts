@@ -50,6 +50,7 @@ test.group("Discover referral at POST /inquiries", (group) => {
 		assert.deepEqual(Object.keys(response.body().data).sort(), [
 			"id",
 			"reference",
+			"statusToken",
 		]);
 		const inquiry = await only(tenant);
 		assert.equal(inquiry.referralSource, "discover");

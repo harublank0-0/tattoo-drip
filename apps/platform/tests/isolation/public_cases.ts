@@ -2,6 +2,7 @@ import drive from "@adonisjs/drive/services/main";
 import Artist from "#modules/artists/models/artist";
 import ArtistWorkPhoto from "#modules/artists/models/artist_work_photo";
 import FlashDesign from "#modules/flash/models/flash_design";
+import { INQUIRY_TOKEN_HEADER } from "#modules/inquiries/inquiry_links";
 import ImageService from "#modules/media/services/image_service";
 import VideoService from "#modules/media/services/video_service";
 import DepositLink from "#modules/payments/models/deposit_link";
@@ -209,6 +210,16 @@ export const publicIsolationCases: PublicIsolationCase[] = [
 		ownStatus: 201,
 		// The answer is only the new inquiry's id; inquiries.spec.ts checks it landed in A.
 		ownMarkers: () => [],
+		snapshot: intakeRows,
+	},
+	{
+		method: "GET",
+		pattern: "/api/v1/tenants/:tenant/inquiry-status",
+		headers: (studio) => ({
+			[INQUIRY_TOKEN_HEADER]: studio.inquiryStatusToken,
+		}),
+		ownStatus: 200,
+		ownMarkers: (own) => [own.inquiryReferenceCode],
 		snapshot: intakeRows,
 	},
 	{

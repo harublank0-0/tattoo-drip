@@ -8,6 +8,8 @@ import {
 import { HONEYPOT_FIELD, honeypotFilled } from "#modules/inquiries/honeypot";
 import { countIntake, intakePhoneKey } from "#modules/inquiries/intake_limits";
 // biome-ignore lint/style/useImportType: @inject() reads the class at runtime (decorator metadata); a type-only import breaks injection.
+import InquiryLinkService from "#modules/inquiries/services/inquiry_link_service";
+// biome-ignore lint/style/useImportType: @inject() reads the class at runtime (decorator metadata); a type-only import breaks injection.
 import IntakeService from "#modules/inquiries/services/intake_service";
 import {
 	ARTIST_MESSAGE,
@@ -20,14 +22,18 @@ import InquiryReceiptTransformer from "#transformers/inquiry_receipt_transformer
 /**
  * The public intake (createInquiry in openapi.yaml, TAT-51): one multipart
  * request with the fields and up to 5 reference images. The answer is only
- * the new inquiry's id, whether or not the phone was known. The intakeGuard
+ * the new inquiry's id, its reference and its status link's token, whether
+ * or not the phone was known. The intakeGuard
  * middleware already counted the address, checked the bot challenge and
  * counted the studio (TAT-55); here come the honeypot, after the body, and
  * the phone count, after validation.
  */
 @inject()
 export default class PublicInquiriesController {
-	constructor(private intake: IntakeService) {}
+	constructor(
+		private intake: IntakeService,
+		private links: InquiryLinkService,
+	) {}
 
 	async store(ctx: HttpContext) {
 		const { request, response } = ctx;
@@ -67,8 +73,12 @@ export default class PublicInquiriesController {
 			const inquiry = await this.intake.submit(tenant, submission, {
 				referral: request.body().referral,
 			});
+			// In the request's transaction, like the inquiry: both or neither.
+			const statusToken = await this.links.issue(tenant, inquiry);
 			response.status(201);
-			return await ctx.serialize(InquiryReceiptTransformer.transform(inquiry));
+			return await ctx.serialize(
+				InquiryReceiptTransformer.transform({ inquiry, statusToken }),
+			);
 		} catch (error) {
 			throw toApiError(error);
 		} finally {

@@ -1471,6 +1471,30 @@ export class InquirySchema extends BaseModel {
 	declare updatedAt: DateTime | null;
 }
 
+export class InquiryLinkSchema extends BaseModel {
+	static $columns = [
+		"createdAt",
+		"expiresAt",
+		"id",
+		"inquiryId",
+		"tenantId",
+		"tokenHash",
+	] as const;
+	$columns = InquiryLinkSchema.$columns;
+	@column.dateTime({ autoCreate: true })
+	declare createdAt: DateTime;
+	@column.dateTime()
+	declare expiresAt: DateTime;
+	@column({ isPrimary: true })
+	declare id: string;
+	@column()
+	declare inquiryId: string;
+	@column()
+	declare tenantId: string;
+	@column()
+	declare tokenHash: string;
+}
+
 export class InventoryItemSchema extends BaseModel {
 	static $columns = [
 		"category",

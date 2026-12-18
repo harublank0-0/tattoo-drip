@@ -128,6 +128,8 @@ export const tattooKeys = {
 		[...tattooKeys.tenant(tenant), "fresh-ink", query ?? {}] as const,
 	availability: (tenant: string, query: ListAvailabilityQuery | null) =>
 		[...tattooKeys.tenant(tenant), "availability", query] as const,
+	inquiryStatus: (tenant: string, token: string) =>
+		[...tattooKeys.tenant(tenant), "inquiry-status", token] as const,
 	deposit: (tenant: string, token: string) =>
 		[...tattooKeys.tenant(tenant), "deposit", token] as const,
 	review: (tenant: string, token: string) =>
@@ -135,6 +137,13 @@ export const tattooKeys = {
 	styles: () => [...tattooKeys.all, "styles"] as const,
 	placements: () => [...tattooKeys.all, "placements"] as const,
 };
+
+/** A 4xx (a dead link, a rate limit) won't change by asking again at once; a network error or a 5xx may. */
+function retryUnlessRefused(failures: number, error: Error): boolean {
+	const refused =
+		isTattooApiError(error) && error.status >= 400 && error.status < 500;
+	return !refused && failures < 3;
+}
 
 /**
  * Query options for each resource. Use them with `useQuery`, or in route
@@ -205,6 +214,18 @@ export const tattooQueries = {
 			staleTime: 30_000,
 		}),
 	/**
+	 * A request's status by its link's token: the deposit page's rules, always
+	 * stale, so a client who comes back to the tab sees what the studio has
+	 * done since.
+	 */
+	inquiryStatus: (client: TattooClient, token: string) =>
+		queryOptions({
+			queryKey: tattooKeys.inquiryStatus(client.tenant, token),
+			queryFn: ({ signal }) => client.inquiries.status(token, { signal }),
+			staleTime: 0,
+			retry: retryUnlessRefused,
+		}),
+	/**
 	 * A deposit page by its link's token. A 4xx (a link that doesn't work,
 	 * a rate limit) won't change by asking again at once, so only network
 	 * errors and 5xx are retried. Always stale (`staleTime: 0`, whatever the
@@ -216,12 +237,7 @@ export const tattooQueries = {
 			queryKey: tattooKeys.deposit(client.tenant, token),
 			queryFn: ({ signal }) => client.deposits.get(token, { signal }),
 			staleTime: 0,
-			retry: (failures, error) =>
-				!(
-					isTattooApiError(error) &&
-					error.status >= 400 &&
-					error.status < 500
-				) && failures < 3,
+			retry: retryUnlessRefused,
 		}),
 	/**
 	 * The client's review page by its link's token (Reviews and Fresh ink).

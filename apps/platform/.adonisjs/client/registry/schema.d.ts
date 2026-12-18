@@ -2815,6 +2815,18 @@ export interface Registry {
       errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_inquiries_controller').default['store']>>> | { status: 422; response: { errors: SimpleError[] } }
     }
   }
+  'api.v1.inquiry_status.show': {
+    methods: ["GET","HEAD"]
+    pattern: '/api/v1/tenants/:tenant/inquiry-status'
+    types: {
+      body: {}
+      paramsTuple: [ParamValue]
+      params: { tenant: ParamValue }
+      query: {}
+      response: ExtractResponse<Awaited<ReturnType<import('#controllers/public_inquiry_status_controller').default['show']>>>
+      errorResponse: ExtractErrorResponse<Awaited<ReturnType<import('#controllers/public_inquiry_status_controller').default['show']>>>
+    }
+  }
   'api.v1.deposits.show': {
     methods: ["GET","HEAD"]
     pattern: '/api/v1/tenants/:tenant/deposits/:token'
