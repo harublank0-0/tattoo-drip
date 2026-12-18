@@ -2,7 +2,7 @@ import testUtils from "@adonisjs/core/services/test_utils";
 import queue from "@adonisjs/queue/services/main";
 import type { ApiClient } from "@japa/api-client";
 import { test } from "@japa/runner";
-import { DateTime } from "luxon";
+import { DateTime, Settings } from "luxon";
 import User from "#models/user";
 import BillingAccessPeriod from "#modules/billing/models/billing_access_period";
 import BillingCustomer from "#modules/billing/models/billing_customer";
@@ -978,7 +978,16 @@ test.group("Billing: the package state (studio packages)", (group) => {
 	test("the admin page shows each studio's package state", async ({
 		client,
 		assert,
+		cleanup,
 	}) => {
+		// The page reads the clock and the fake's paid period is fixed (November
+		// 2026): stand inside it, whatever day the tests run.
+		const { now } = Settings;
+		cleanup(() => {
+			Settings.now = now;
+		});
+		const inPeriod = Date.parse("2026-11-15T00:00:00Z");
+		Settings.now = () => inPeriod;
 		const { tenant } = await paidSubscription(client, "pkg-admin");
 		const page = await client
 			.get("/admin/billing")
@@ -988,8 +997,6 @@ test.group("Billing: the package state (studio packages)", (group) => {
 		const row = page.inertiaProps.studios.find(
 			(studio: { tenantId: string }) => studio.tenantId === tenant.id,
 		);
-		// The page reads the clock and the fake's period is fixed (Nov 2026):
-		// compare with the service's own line at the same moment.
 		const service = await (
 			await import("@adonisjs/core/services/app")
 		).default.container.make(EntitlementService);
@@ -998,7 +1005,7 @@ test.group("Billing: the package state (studio packages)", (group) => {
 			(at) => formatDay(at.toUTC().toISODate() as string),
 		);
 		assert.equal(row?.packageText, expected);
-		assert.match(row?.packageText ?? "", /^(Studio, |Paused)/);
+		assert.match(row?.packageText ?? "", /^Studio, paid until /);
 	});
 });
 
