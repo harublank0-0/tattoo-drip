@@ -69,6 +69,8 @@ export const HOME_THRESHOLDS = {
 	/** Photos for the inspiration grid. */
 	inspiration: 6,
 	locations: 2,
+	/** Fewer studios than this and the sample profiles move up under the hero. */
+	samplesBelow: 4,
 } as const;
 
 /** The most tiles or rows each section shows. */

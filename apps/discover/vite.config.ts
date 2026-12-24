@@ -25,6 +25,9 @@ const config = defineConfig(({ command, isPreview }) => {
 					"/**": { headers: SECURITY_HEADERS },
 					"/favicon.svg": { headers: { "cache-control": BRAND_CACHE_CONTROL } },
 					"/brand/**": { headers: { "cache-control": BRAND_CACHE_CONTROL } },
+					"/sample-art/**": {
+						headers: { "cache-control": BRAND_CACHE_CONTROL },
+					},
 				},
 				compressPublicAssets: { gzip: true, brotli: true },
 				// A path that can't be decoded is a 400, not a hung request; the

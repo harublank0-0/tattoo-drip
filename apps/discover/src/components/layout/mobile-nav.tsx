@@ -1,7 +1,7 @@
 import { MenuIcon } from "lucide-react";
 import { useEffect, useState } from "react";
 import type { ResolvedCountry } from "#/lib/country";
-import { businessNav, PRIMARY_NAV } from "#/lib/routes";
+import { businessNav, PRIMARY_NAV, SAMPLES_NAV } from "#/lib/routes";
 import { Button, buttonVariants } from "../ui/button.tsx";
 import {
 	Sheet,
@@ -80,6 +80,13 @@ export function MobileNav({
 									/>
 								</li>
 							))}
+							<li>
+								<NavLink
+									item={SAMPLES_NAV}
+									className={rowClass}
+									onNavigate={close}
+								/>
+							</li>
 						</ul>
 					</nav>
 					<MobileCountryGroup

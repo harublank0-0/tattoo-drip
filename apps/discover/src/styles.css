@@ -229,6 +229,14 @@
 }
 
 /*
+ * A sample page's label bar sits under the sticky header: a jump link's
+ * heading stays clear of both.
+ */
+html:has([data-sample-bar]) {
+	scroll-padding-top: 8.5rem;
+}
+
+/*
  * Outside every layer on purpose: unlayered rules beat Tailwind's utilities
  * layer, whose transition-colors also animates outline-color. The focus ring
  * appears at once instead of fading in.

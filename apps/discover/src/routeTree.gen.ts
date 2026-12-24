@@ -21,6 +21,7 @@ import { Route as ExploreArtistsRouteImport } from './routes/explore/artists'
 import { Route as ExploreStudiosRouteImport } from './routes/explore/studios'
 import { Route as ExploreTattoosRouteImport } from './routes/explore/tattoos'
 import { Route as PreferencesCountryRouteImport } from './routes/preferences/country'
+import { Route as SamplesIndexRouteImport } from './routes/samples/index'
 import { Route as SitemapsArtistsDotxmlRouteImport } from './routes/sitemaps/artists[.]xml'
 import { Route as SitemapsLocationsDotxmlRouteImport } from './routes/sitemaps/locations[.]xml'
 import { Route as SitemapsStaticDotxmlRouteImport } from './routes/sitemaps/static[.]xml'
@@ -32,6 +33,10 @@ import { Route as TattoosIndexRouteImport } from './routes/tattoos/index'
 import { Route as TattoosSlugRouteImport } from './routes/tattoos/$slug'
 import { Route as LocationsCountryIndexRouteImport } from './routes/locations/$country/index'
 import { Route as LocationsCountryCityRouteImport } from './routes/locations/$country/$city'
+import { Route as SamplesArtistsSlugRouteImport } from './routes/samples/artists/$slug'
+import { Route as SamplesFlashSlugRouteImport } from './routes/samples/flash/$slug'
+import { Route as SamplesStudiosSlugRouteImport } from './routes/samples/studios/$slug'
+import { Route as SamplesTattoosSlugRouteImport } from './routes/samples/tattoos/$slug'
 import { Route as StudiosStudioSlugIndexRouteImport } from './routes/studios/$studioSlug/index'
 import { Route as StudiosStudioSlugArtistsArtistSlugRouteImport } from './routes/studios/$studioSlug/artists/$artistSlug'
 
@@ -95,6 +100,11 @@ const PreferencesCountryRoute = PreferencesCountryRouteImport.update({
   path: '/preferences/country',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SamplesIndexRoute = SamplesIndexRouteImport.update({
+  id: '/samples/',
+  path: '/samples/',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const SitemapsArtistsDotxmlRoute = SitemapsArtistsDotxmlRouteImport.update({
   id: '/sitemaps/artists.xml',
   path: '/sitemaps/artists.xml',
@@ -150,6 +160,26 @@ const LocationsCountryCityRoute = LocationsCountryCityRouteImport.update({
   path: '/locations/$country/$city',
   getParentRoute: () => rootRouteImport,
 } as any)
+const SamplesArtistsSlugRoute = SamplesArtistsSlugRouteImport.update({
+  id: '/samples/artists/$slug',
+  path: '/samples/artists/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SamplesFlashSlugRoute = SamplesFlashSlugRouteImport.update({
+  id: '/samples/flash/$slug',
+  path: '/samples/flash/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SamplesStudiosSlugRoute = SamplesStudiosSlugRouteImport.update({
+  id: '/samples/studios/$slug',
+  path: '/samples/studios/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const SamplesTattoosSlugRoute = SamplesTattoosSlugRouteImport.update({
+  id: '/samples/tattoos/$slug',
+  path: '/samples/tattoos/$slug',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const StudiosStudioSlugIndexRoute = StudiosStudioSlugIndexRouteImport.update({
   id: '/studios/$studioSlug/',
   path: '/studios/$studioSlug/',
@@ -183,8 +213,13 @@ export interface FileRoutesByFullPath {
   '/sitemaps/tattoos.xml': typeof SitemapsTattoosDotxmlRoute
   '/styles/$slug': typeof StylesSlugRoute
   '/tattoos/$slug': typeof TattoosSlugRoute
+  '/samples/': typeof SamplesIndexRoute
   '/tattoos/': typeof TattoosIndexRoute
   '/locations/$country/$city': typeof LocationsCountryCityRoute
+  '/samples/artists/$slug': typeof SamplesArtistsSlugRoute
+  '/samples/flash/$slug': typeof SamplesFlashSlugRoute
+  '/samples/studios/$slug': typeof SamplesStudiosSlugRoute
+  '/samples/tattoos/$slug': typeof SamplesTattoosSlugRoute
   '/locations/$country/': typeof LocationsCountryIndexRoute
   '/studios/$studioSlug/': typeof StudiosStudioSlugIndexRoute
   '/studios/$studioSlug/artists/$artistSlug': typeof StudiosStudioSlugArtistsArtistSlugRoute
@@ -210,8 +245,13 @@ export interface FileRoutesByTo {
   '/sitemaps/tattoos.xml': typeof SitemapsTattoosDotxmlRoute
   '/styles/$slug': typeof StylesSlugRoute
   '/tattoos/$slug': typeof TattoosSlugRoute
+  '/samples': typeof SamplesIndexRoute
   '/tattoos': typeof TattoosIndexRoute
   '/locations/$country/$city': typeof LocationsCountryCityRoute
+  '/samples/artists/$slug': typeof SamplesArtistsSlugRoute
+  '/samples/flash/$slug': typeof SamplesFlashSlugRoute
+  '/samples/studios/$slug': typeof SamplesStudiosSlugRoute
+  '/samples/tattoos/$slug': typeof SamplesTattoosSlugRoute
   '/locations/$country': typeof LocationsCountryIndexRoute
   '/studios/$studioSlug': typeof StudiosStudioSlugIndexRoute
   '/studios/$studioSlug/artists/$artistSlug': typeof StudiosStudioSlugArtistsArtistSlugRoute
@@ -238,8 +278,13 @@ export interface FileRoutesById {
   '/sitemaps/tattoos.xml': typeof SitemapsTattoosDotxmlRoute
   '/styles/$slug': typeof StylesSlugRoute
   '/tattoos/$slug': typeof TattoosSlugRoute
+  '/samples/': typeof SamplesIndexRoute
   '/tattoos/': typeof TattoosIndexRoute
   '/locations/$country/$city': typeof LocationsCountryCityRoute
+  '/samples/artists/$slug': typeof SamplesArtistsSlugRoute
+  '/samples/flash/$slug': typeof SamplesFlashSlugRoute
+  '/samples/studios/$slug': typeof SamplesStudiosSlugRoute
+  '/samples/tattoos/$slug': typeof SamplesTattoosSlugRoute
   '/locations/$country/': typeof LocationsCountryIndexRoute
   '/studios/$studioSlug/': typeof StudiosStudioSlugIndexRoute
   '/studios/$studioSlug/artists/$artistSlug': typeof StudiosStudioSlugArtistsArtistSlugRoute
@@ -267,8 +312,13 @@ export interface FileRouteTypes {
     | '/sitemaps/tattoos.xml'
     | '/styles/$slug'
     | '/tattoos/$slug'
+    | '/samples/'
     | '/tattoos/'
     | '/locations/$country/$city'
+    | '/samples/artists/$slug'
+    | '/samples/flash/$slug'
+    | '/samples/studios/$slug'
+    | '/samples/tattoos/$slug'
     | '/locations/$country/'
     | '/studios/$studioSlug/'
     | '/studios/$studioSlug/artists/$artistSlug'
@@ -294,8 +344,13 @@ export interface FileRouteTypes {
     | '/sitemaps/tattoos.xml'
     | '/styles/$slug'
     | '/tattoos/$slug'
+    | '/samples'
     | '/tattoos'
     | '/locations/$country/$city'
+    | '/samples/artists/$slug'
+    | '/samples/flash/$slug'
+    | '/samples/studios/$slug'
+    | '/samples/tattoos/$slug'
     | '/locations/$country'
     | '/studios/$studioSlug'
     | '/studios/$studioSlug/artists/$artistSlug'
@@ -321,8 +376,13 @@ export interface FileRouteTypes {
     | '/sitemaps/tattoos.xml'
     | '/styles/$slug'
     | '/tattoos/$slug'
+    | '/samples/'
     | '/tattoos/'
     | '/locations/$country/$city'
+    | '/samples/artists/$slug'
+    | '/samples/flash/$slug'
+    | '/samples/studios/$slug'
+    | '/samples/tattoos/$slug'
     | '/locations/$country/'
     | '/studios/$studioSlug/'
     | '/studios/$studioSlug/artists/$artistSlug'
@@ -349,8 +409,13 @@ export interface RootRouteChildren {
   SitemapsTattoosDotxmlRoute: typeof SitemapsTattoosDotxmlRoute
   StylesSlugRoute: typeof StylesSlugRoute
   TattoosSlugRoute: typeof TattoosSlugRoute
+  SamplesIndexRoute: typeof SamplesIndexRoute
   TattoosIndexRoute: typeof TattoosIndexRoute
   LocationsCountryCityRoute: typeof LocationsCountryCityRoute
+  SamplesArtistsSlugRoute: typeof SamplesArtistsSlugRoute
+  SamplesFlashSlugRoute: typeof SamplesFlashSlugRoute
+  SamplesStudiosSlugRoute: typeof SamplesStudiosSlugRoute
+  SamplesTattoosSlugRoute: typeof SamplesTattoosSlugRoute
   LocationsCountryIndexRoute: typeof LocationsCountryIndexRoute
   StudiosStudioSlugIndexRoute: typeof StudiosStudioSlugIndexRoute
   StudiosStudioSlugArtistsArtistSlugRoute: typeof StudiosStudioSlugArtistsArtistSlugRoute
@@ -442,6 +507,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof PreferencesCountryRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/samples/': {
+      id: '/samples/'
+      path: '/samples'
+      fullPath: '/samples/'
+      preLoaderRoute: typeof SamplesIndexRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/sitemaps/artists.xml': {
       id: '/sitemaps/artists.xml'
       path: '/sitemaps/artists.xml'
@@ -519,6 +591,34 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof LocationsCountryCityRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/samples/artists/$slug': {
+      id: '/samples/artists/$slug'
+      path: '/samples/artists/$slug'
+      fullPath: '/samples/artists/$slug'
+      preLoaderRoute: typeof SamplesArtistsSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/samples/flash/$slug': {
+      id: '/samples/flash/$slug'
+      path: '/samples/flash/$slug'
+      fullPath: '/samples/flash/$slug'
+      preLoaderRoute: typeof SamplesFlashSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/samples/studios/$slug': {
+      id: '/samples/studios/$slug'
+      path: '/samples/studios/$slug'
+      fullPath: '/samples/studios/$slug'
+      preLoaderRoute: typeof SamplesStudiosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/samples/tattoos/$slug': {
+      id: '/samples/tattoos/$slug'
+      path: '/samples/tattoos/$slug'
+      fullPath: '/samples/tattoos/$slug'
+      preLoaderRoute: typeof SamplesTattoosSlugRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/studios/$studioSlug/': {
       id: '/studios/$studioSlug/'
       path: '/studios/$studioSlug'
@@ -557,8 +657,13 @@ const rootRouteChildren: RootRouteChildren = {
   SitemapsTattoosDotxmlRoute: SitemapsTattoosDotxmlRoute,
   StylesSlugRoute: StylesSlugRoute,
   TattoosSlugRoute: TattoosSlugRoute,
+  SamplesIndexRoute: SamplesIndexRoute,
   TattoosIndexRoute: TattoosIndexRoute,
   LocationsCountryCityRoute: LocationsCountryCityRoute,
+  SamplesArtistsSlugRoute: SamplesArtistsSlugRoute,
+  SamplesFlashSlugRoute: SamplesFlashSlugRoute,
+  SamplesStudiosSlugRoute: SamplesStudiosSlugRoute,
+  SamplesTattoosSlugRoute: SamplesTattoosSlugRoute,
   LocationsCountryIndexRoute: LocationsCountryIndexRoute,
   StudiosStudioSlugIndexRoute: StudiosStudioSlugIndexRoute,
   StudiosStudioSlugArtistsArtistSlugRoute:

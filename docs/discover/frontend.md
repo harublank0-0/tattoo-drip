@@ -35,6 +35,7 @@ Discover D05 (foundation), D06 (homepage, Studio OS marketing), D06.5 (country-a
 | `src/components/home` | The homepage's hero and sections (D06) |
 | `src/components/directory` | D07: `DirectoryPage` (search, toolbar, chips, states, paging), `filters.tsx` (`FilterToolbar`, `MobileFilters`, `ActiveFilters`), `Pagination`, `StudioResults`, `ArtistResults`, and the hub pieces (`HubSection`, `WorkColumns`, `LinkList`, `MoreLink`) |
 | `src/components/gallery` | D09: `artwork-tile.tsx` (`ArtworkTile`, `ArtworkColumns`, `ArtworkCredit`: every photo tile on Discover), `gallery-page.tsx`, `gallery-search.tsx` (the debounced search), `artwork-page.tsx` (`ArtworkImage`, `FullSizeLink`, `ShareActions`, `BackToGallery`) |
+| `src/components/samples`, `src/lib/sample*.ts` | The sample gallery: fictional profiles from a dataset in this app ([sample gallery](sample-gallery.md)) |
 | `src/components/profile` | D08: `profile.tsx` (`ProfileHero`, `HeroMedia`, `BookingActions`, `StickyBooking`, `Portfolio`, `StyleLinks`, `SocialLinks`, `Facts`, `PlainText`, `RelatedLinks`) and `artist-profile.tsx` (both artist pages); slice 4: `reviews.tsx` (`ReviewsSection`, `FreshInkSection`, `Stars`) |
 | `src/components/gallery` (slice 4) | `fresh-ink.tsx` (`FreshInkTile`, `FreshInkColumns`, `FreshInkViewer`, `FreshInkCredit`) and `fresh-ink-page.tsx` (the feed) |
 
@@ -59,6 +60,7 @@ The root route (`__root.tsx`) renders the document, the skip link, the header, `
 | `/studios/:studioSlug/artists/:artistSlug` | **D08 studio artist profile** | D08 |
 | `/artists/:tenantSlug` | **D08 independent artist profile**, by their business's slug | D08 |
 | `/robots.txt`, `/sitemap.xml`, `/sitemaps/{static,styles,locations,studios,artists,tattoos}.xml` | Server routes: robots and the sitemap index with its children (see SEO and indexing) | D10 |
+| `/samples`, `/samples/{artists,studios,tattoos,flash}/:slug` | Fictional sample profiles, no API read, always `noindex` ([sample gallery](sample-gallery.md)) | Nepal launch |
 | `/preferences/country` | Server route: `POST` saves the country preference (see Country); `GET` redirects home | D06.5 |
 
 Link with `paths`, never hand-written strings, and never with Studio OS's legacy paths (`/login`, `/signup`, `/dashboard`, `/t/…`, `/sw.js`…): on `tattoodrip.app` nginx sends them to Studio OS ([domain migration](domain-migration.md#f-legacy-urls)). A test checks every navigation link against the route tree and that list; the server tests check every internal `href` on the homepage, directories, style, location and profile pages with `hasRoute` (static `ROUTE_FILES` plus the dynamic `ROUTE_PATTERNS`), and that the route tree has no dynamic route that isn't listed. `REDIRECT_FILES` lists the addresses that only redirect (`/explore/tattoos`): routes exist for them, and no page links to them.
@@ -75,6 +77,7 @@ The loader prefetches five reads in parallel with `Promise.allSettled(ensureQuer
 | Recently added artists | artists + tattoos | ≥2. Work first (their newest recent photo, else their portrait, else their initial), "at Studio · City" or "Independent · City"; link = `profileDestination` |
 | Fresh from the studios | tattoos | ≥6 photos: those the hero didn't show when 6 remain, else all; at most 12, true proportions, lazy. A photo opens its artwork page (D09), its artist's name (a separate link in the caption) their profile. "Explore artwork" → `/tattoos`. The hero's collage photos open their artwork pages too |
 | Find studios near you | locations | ≥2 of the page's country's places (at most 12), under its name (→ `/locations/:country`), each → `/locations/:country/:city` (D07); no counts |
+| Sample profiles ([sample gallery](sample-gallery.md)) | none (this app's dataset) | On Nepal's homepage only: under the hero with fewer than 4 studios (`samplesBelow`), else after the live sections |
 | How booking works, the Studio OS band (night, → `/for-studios`), the closing call (search, explore links, a small professional link) | static | Always |
 
 Every read failed: one quiet `role="alert"` note with Try again (`router.invalidate()`) under the hero's search; the static bands still render. Alt text comes from the data: the photo's own `alt`, else "Blackwork tattoo by X at Y" (`tattooAlt`).
@@ -451,7 +454,7 @@ All tokens are in `src/styles.css`; components use them, never hex values.
 ## Shell
 
 - **Header:** sticky, 64px, one hairline. From `lg`: the wordmark, "Explore studios", "Find artists", "Tattoo inspiration", "Fresh ink" (an underline marks the current page, `aria-current`), the country (D06.5), "For studios", Sign in and Get started (Studio OS). From `lg` to `xl` it is tight: smaller gaps and link margins, no wrapping, the country's name cut at 3rem (the whole name in its `title`) with the globe and chevron only from `xl`. It fits one line at 1024 px with a classic 15 px scrollbar and the longest country names (about 4 px to spare for "United States"), so a new header item needs room made first. Below `lg`: the wordmark and a menu button.
-- **Mobile menu:** a modal sheet (Radix Dialog): focus moves in and is trapped, Escape and Close return focus to the button, the page behind is inert. Three labelled groups (Discover; Country; For businesses, with Pricing, Sign in and Get started). It closes when a link is followed and when the window reaches `lg`.
+- **Mobile menu:** a modal sheet (Radix Dialog): focus moves in and is trapped, Escape and Close return focus to the button, the page behind is inert. Three labelled groups (Discover, with Sample profiles last; Country; For businesses, with Pricing, Sign in and Get started). It closes when a link is followed and when the window reaches `lg`.
 - **Footer:** a night band with the wordmark, the Explore and For professionals links, the copyright, and a note that the privacy policy and terms are coming before launch: there are no legal pages yet, so nothing links to one (D06 drafts them for review).
 - **Search:** `DiscoverySearch` is a real `GET` form inside a `<search>` landmark (a visible label, 2–80 characters, a Clear button; a `pending` search refuses a second submit; `hidden` fields keep a page's other parameters), so it works without JavaScript; with it, it navigates in the app or calls `onSearch`. Point it only at a route that reads the parameter (`/explore/studios`, `/explore/artists`, `/tattoos`).
 

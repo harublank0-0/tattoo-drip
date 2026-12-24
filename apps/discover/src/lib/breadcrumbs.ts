@@ -10,6 +10,7 @@ import { paths } from "./routes.ts";
 export type Crumb = { label: string; to?: string };
 
 const HOME: Crumb = { label: "Discover", to: paths.home() };
+const SAMPLES: Crumb = { label: "Sample profiles", to: paths.samples() };
 
 export const crumbs = {
 	directory: (kind: "studios" | "artists"): Crumb[] => [
@@ -52,5 +53,17 @@ export const crumbs = {
 		HOME,
 		{ label: "Tattoo inspiration", to: paths.tattoos() },
 		{ label: title },
+	],
+	/** The sample gallery, a sample profile, and one of its pieces. */
+	samples: (): Crumb[] => [HOME, { label: "Sample profiles" }],
+	sample: (name: string): Crumb[] => [HOME, SAMPLES, { label: name }],
+	samplePiece: (piece: {
+		title: string;
+		artist: { slug: string; name: string };
+	}): Crumb[] => [
+		HOME,
+		SAMPLES,
+		{ label: piece.artist.name, to: paths.sampleArtist(piece.artist.slug) },
+		{ label: piece.title },
 	],
 };
