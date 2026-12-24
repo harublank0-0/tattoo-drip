@@ -4,6 +4,7 @@ import { DiscoverySearch } from "#/components/discovery/discovery-search";
 import { PageContainer, PageHeader } from "#/components/discovery/layout";
 import { EmptyState } from "#/components/discovery/states";
 import { CountryForm, EmptyMarket } from "#/components/layout/country-selector";
+import { SampleInvite } from "#/components/samples/sample-parts";
 import { buttonVariants } from "#/components/ui/button";
 import { crumbs } from "#/lib/breadcrumbs";
 import { countryName, countryOptions } from "#/lib/country";
@@ -27,6 +28,9 @@ import {
 	MobileFilters,
 } from "./filters.tsx";
 import { Pagination } from "./pagination.tsx";
+
+/** A first page with fewer rows than this also offers the sample gallery. */
+const SPARSE_ROWS = 4;
 
 const COPY = {
 	studios: {
@@ -206,6 +210,8 @@ export function DirectoryPage({
 						noun={copy.noun}
 					/>
 				</section>
+				{/* Outside the results: a way on, never a row among real listings. */}
+				{rows < SPARSE_ROWS && !search.cursor && <SampleInvite />}
 			</PageContainer>
 		</>
 	);

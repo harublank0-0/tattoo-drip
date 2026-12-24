@@ -41,6 +41,15 @@ export const paths = {
 	 * 301s to this one).
 	 */
 	tattoo: (id: string) => `/tattoos/${encodeURIComponent(id.toLowerCase())}`,
+	// The sample gallery: fictional profiles (docs/discover/sample-gallery.md).
+	samples: () => "/samples",
+	sampleArtist: (slug: string) =>
+		`/samples/artists/${encodeURIComponent(slug)}`,
+	sampleStudio: (slug: string) =>
+		`/samples/studios/${encodeURIComponent(slug)}`,
+	sampleTattoo: (slug: string) =>
+		`/samples/tattoos/${encodeURIComponent(slug)}`,
+	sampleFlash: (slug: string) => `/samples/flash/${encodeURIComponent(slug)}`,
 } as const;
 
 /**
@@ -59,6 +68,7 @@ export const ROUTE_FILES = [
 	paths.forStudios(),
 	paths.pricing(),
 	paths.countryPreference(),
+	paths.samples(),
 ] as const;
 
 /**
@@ -82,6 +92,10 @@ export const ROUTE_PATTERNS = [
 	{ route: "/artists/$tenantSlug", matches: /^\/artists\/[^/]+$/ },
 	// D09: an artwork, by its id (src/lib/artwork.ts).
 	{ route: "/tattoos/$slug", matches: /^\/tattoos\/[^/]+$/ },
+	{ route: "/samples/artists/$slug", matches: /^\/samples\/artists\/[^/]+$/ },
+	{ route: "/samples/studios/$slug", matches: /^\/samples\/studios\/[^/]+$/ },
+	{ route: "/samples/tattoos/$slug", matches: /^\/samples\/tattoos\/[^/]+$/ },
+	{ route: "/samples/flash/$slug", matches: /^\/samples\/flash\/[^/]+$/ },
 ] as const;
 
 /** Whether an internal path (no query) has a route today. */
@@ -111,6 +125,16 @@ export const PRIMARY_NAV: InternalLink[] = [
 	{ kind: "internal", label: "Tattoo inspiration", to: paths.tattoos() },
 	{ kind: "internal", label: "Fresh ink", to: paths.freshInk() },
 ];
+
+/**
+ * The sample gallery's link: in the mobile menu and the footer, after the
+ * live pages. Not in the header, which has no room left at 1024 px.
+ */
+export const SAMPLES_NAV: InternalLink = {
+	kind: "internal",
+	label: "Sample profiles",
+	to: paths.samples(),
+};
 
 /** The business links: For studios, Pricing, then Studio OS's sign-in and sign-up. */
 export function businessNav(studioOsUrl: string): {
@@ -142,7 +166,7 @@ export function footerGroups(
 ): { title: string; links: NavLink[] }[] {
 	const business = businessNav(studioOsUrl);
 	return [
-		{ title: "Explore", links: PRIMARY_NAV },
+		{ title: "Explore", links: [...PRIMARY_NAV, SAMPLES_NAV] },
 		{
 			title: "For professionals",
 			links: [

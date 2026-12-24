@@ -15,6 +15,7 @@ import { Pagination } from "#/components/directory/pagination";
 import { PageContainer, PageHeader } from "#/components/discovery/layout";
 import { EmptyState } from "#/components/discovery/states";
 import { CountryForm, EmptyMarket } from "#/components/layout/country-selector";
+import { SampleInvite } from "#/components/samples/sample-parts";
 import { buttonVariants } from "#/components/ui/button";
 import { crumbs } from "#/lib/breadcrumbs";
 import { countryName, countryOptions } from "#/lib/country";
@@ -254,6 +255,8 @@ function GalleryResults({
 				nextCursor={nextCursor}
 				noun="tattoos"
 			/>
+			{/* Outside the results: a way on, never a tile among real work. */}
+			{rows === 0 && !search.cursor && <SampleInvite className="mt-6" />}
 		</>
 	);
 }

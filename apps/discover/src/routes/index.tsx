@@ -13,6 +13,7 @@ import {
 	StylesSection,
 } from "#/components/home/sections";
 import { EmptyMarket } from "#/components/layout/country-selector";
+import { SampleTeaser } from "#/components/samples/sample-teaser";
 import {
 	enough,
 	HOME_CAPS,
@@ -30,6 +31,12 @@ import {
 	structuredData,
 	websiteLd,
 } from "#/lib/structured-data";
+
+/**
+ * The samples are imagined in Nepal, so only its homepage shows them: a
+ * country's page never fills in with another country's places (D06.5).
+ */
+const SAMPLES_COUNTRY = "NP";
 
 const READS: HomeRead[] = [
 	"tattoos",
@@ -67,9 +74,20 @@ export const Route = createFileRoute("/")({
 			queryClient.ensureQueryData(queries.styles),
 			queryClient.ensureQueryData(queries.locations),
 		]);
+		// Fictional and local (no API read): loaded here, and for Nepal only, so
+		// its text stays out of this page's JavaScript. Optional like the rest:
+		// a failed download only hides the section.
+		const samples =
+			country === SAMPLES_COUNTRY
+				? await import("#/lib/samples").then(
+						(module) => module.sampleTeaser(),
+						() => [],
+					)
+				: [];
 		// Loader data travels to the browser, so both sides agree on the note.
 		return {
 			country,
+			samples,
 			failed: READS.filter((_, index) => results[index]?.status === "rejected"),
 		};
 	},
@@ -93,7 +111,7 @@ function Home() {
 	const router = useRouter();
 	const { discover } = Route.useRouteContext();
 	// The country the loader read: the queries below are the same ones.
-	const { country, failed } = Route.useLoaderData();
+	const { country, failed, samples } = Route.useLoaderData();
 	const queries = homeQueries(discover.client, country);
 	const tattoos = useQuery(queries.tattoos).data?.data;
 	const studios = useQuery(queries.studios).data?.data;
@@ -105,6 +123,8 @@ function Home() {
 	const hero = heroPhotos(photos);
 	const stylePairs = styles ? pairStylesWithPhotos(styles, photos) : [];
 	const inspiration = inspirationPhotos(photos, hero);
+	// Few live studios: the samples come first, right under the hero.
+	const sparse = !enough(studios, HOME_THRESHOLDS.samplesBelow);
 	const nothing = [tattoos, studios, artists, styles, locations].every(
 		(data) => data === undefined,
 	);
@@ -131,6 +151,7 @@ function Home() {
 					</PageContainer>
 				</section>
 			)}
+			{samples.length > 0 && sparse && <SampleTeaser artists={samples} />}
 			{stylePairs.length > 0 && <StylesSection pairs={stylePairs} />}
 			{enough(studios, HOME_THRESHOLDS.studios) && (
 				<StudiosSection studios={studios} />
@@ -142,6 +163,7 @@ function Home() {
 			{enough(locations, HOME_THRESHOLDS.locations) && (
 				<LocationsSection locations={locations.slice(0, HOME_CAPS.locations)} />
 			)}
+			{samples.length > 0 && !sparse && <SampleTeaser artists={samples} />}
 			<BookingSteps />
 			<StudioOsBand />
 			<FinalCta />
