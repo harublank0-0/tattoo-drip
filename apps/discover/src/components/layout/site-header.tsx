@@ -30,10 +30,10 @@ export function SiteHeader({
 	const business = businessNav(studioOsUrl);
 	return (
 		<header className="sticky top-0 z-40 border-b border-line bg-paper/95 backdrop-blur supports-[backdrop-filter]:bg-paper/85">
-			<div className="page-gutter mx-auto flex h-16 max-w-[90rem] items-center gap-8 lg:gap-4 xl:gap-8">
+			<div className="page-gutter mx-auto flex h-16 max-w-[90rem] items-center gap-8 lg:gap-2.5 xl:gap-8">
 				<Wordmark className="shrink-0 whitespace-nowrap" />
 				<nav aria-label="Discover" className="hidden lg:block">
-					<ul className="flex items-center gap-4 xl:gap-7">
+					<ul className="flex items-center gap-2.5 xl:gap-7">
 						{PRIMARY_NAV.map((item) => (
 							<li key={item.to}>
 								<NavLink item={item} className={PRIMARY_LINK} />
@@ -49,13 +49,13 @@ export function SiteHeader({
 						<li>
 							<NavLink
 								item={business.forStudios}
-								className={cn(PRIMARY_LINK, "lg:mr-2 xl:mr-5")}
+								className={cn(PRIMARY_LINK, "lg:mr-1.5 xl:mr-5")}
 							/>
 						</li>
 						<li>
 							<NavLink
 								item={business.pricing}
-								className={cn(PRIMARY_LINK, "lg:mr-2 xl:mr-5")}
+								className={cn(PRIMARY_LINK, "lg:mr-1.5 xl:mr-5")}
 							/>
 						</li>
 						<li>
