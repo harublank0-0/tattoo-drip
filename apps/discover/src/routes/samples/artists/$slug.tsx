@@ -143,7 +143,7 @@ function SampleArtistProfile() {
 				id="sample-portfolio-title"
 				eyebrow="Portfolio"
 				title={`Work by ${artist.name}`}
-				intro="Imagined pieces. None of them was tattooed on a real person."
+				intro="AI-generated pictures of imagined pieces. No real person or tattoo is shown."
 			>
 				<SamplePieces pieces={artist.portfolio} />
 			</HubSection>

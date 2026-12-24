@@ -64,15 +64,22 @@ function SampleStudioProfile() {
 					</>
 				}
 				media={
-					<SampleImage
-						image={studio.cover}
-						alt={studio.coverAlt}
-						title={`Inside ${studio.name}`}
-						ratio="4 / 3"
-						sizes="(min-width: 64rem) 55vw, 100vw"
-						priority
-						large
-					/>
+					<figure className="flex flex-col gap-2">
+						<SampleImage
+							image={studio.cover}
+							alt={studio.coverAlt}
+							title={`Inside ${studio.name}`}
+							ratio="4 / 3"
+							sizes="(min-width: 64rem) 55vw, 100vw"
+							priority
+							large
+						/>
+						{studio.cover && (
+							<figcaption className="text-sm text-ink-muted">
+								AI-generated picture of a room that doesn't exist.
+							</figcaption>
+						)}
+					</figure>
 				}
 				actions={
 					<div className="flex flex-wrap gap-3">
@@ -142,7 +149,7 @@ function SampleStudioProfile() {
 				id="sample-portfolio-title"
 				eyebrow="Portfolio"
 				title={`Work at ${studio.name}`}
-				intro="Imagined pieces by both artists. None of them was tattooed on a real person."
+				intro="AI-generated pictures of imagined pieces. No real person or tattoo is shown."
 			>
 				<SamplePieces pieces={studio.portfolio} credit />
 			</HubSection>

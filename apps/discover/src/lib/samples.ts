@@ -124,13 +124,15 @@ function interleave<T>(lists: readonly (readonly T[])[]): T[] {
 	).flat();
 }
 
-/** `/samples`: every profile, and one flash design by each artist. */
+/** `/samples`: every profile, and one tattoo by each artist. */
 export function sampleGallery() {
 	return {
 		solo: SAMPLE_ARTISTS.filter((artist) => !artist.studio).map(artistCard),
 		residents: SAMPLE_ARTISTS.filter((artist) => artist.studio).map(artistCard),
 		studios: SAMPLE_STUDIOS.map(studioCard),
-		wall: SAMPLE_ARTISTS.map((artist) => flashOf(artist)[2] as SamplePieceView),
+		wall: SAMPLE_ARTISTS.map(
+			(artist) => portfolioOf(artist)[0] as SamplePieceView,
+		),
 	};
 }
 

@@ -42,8 +42,8 @@ function SampleGallery() {
 							real artists join. Look around as you would at an exhibition.
 						</p>
 						<p className="mt-3">
-							Nobody here is real and nothing here can be booked. The artwork is
-							AI-generated, and photos still to come are marked as placeholders.
+							Nobody here is real and nothing here can be booked. Every picture
+							is AI-generated, including the ones that look like photographs.
 						</p>
 					</>
 				}
@@ -53,7 +53,8 @@ function SampleGallery() {
 				id="samples-wall-title"
 				tone="night"
 				eyebrow="On the wall"
-				title="One design by each artist"
+				title="One tattoo by each artist"
+				intro="AI-generated pictures. No real person or tattoo is shown."
 			>
 				<SamplePieces pieces={wall} credit columns="lg:grid-cols-5" />
 			</HubSection>

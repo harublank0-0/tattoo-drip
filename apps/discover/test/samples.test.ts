@@ -79,10 +79,15 @@ describe("the sample dataset", () => {
 		}
 	});
 
-	test("every flash design has its image and copies", () => {
-		for (const design of FLASH) {
-			const image = samplePiece("flash", design.slug)?.piece.image;
-			assert.ok(image, design.slug);
+	test("every piece and studio cover has its image and copies", () => {
+		const images = [
+			...FLASH.map((each) => samplePiece("flash", each.slug)?.piece.image),
+			...TATTOOS.map((each) => samplePiece("tattoo", each.slug)?.piece.image),
+			...SAMPLE_STUDIOS.map((each) => sampleStudio(each.slug)?.cover),
+		];
+		assert.equal(images.length, 73);
+		for (const image of images) {
+			assert.ok(image);
 			for (const each of [image, ...(image.variants ?? [])])
 				assert.ok(
 					existsSync(new URL(`../public${each.url}`, import.meta.url)),
@@ -184,16 +189,11 @@ describe("the sample gallery on the built server", { skip }, () => {
 			await (await discover.get(paths.sampleFlash("window-rose"))).text(),
 		);
 		assert.match(flash, /AI-generated image belongs to a fictional sample/);
-		const { piece } = samplePiece("tattoo", "courtyard-grid") ?? {};
 		const tattoo = text(
 			await (await discover.get(paths.sampleTattoo("courtyard-grid"))).text(),
 		);
-		assert.match(
-			tattoo,
-			piece?.image
-				? /AI-generated image belongs to a fictional sample/
-				: /fictional sample profile\. Its image is a placeholder/,
-		);
+		assert.match(tattoo, /AI-generated image belongs to a fictional sample/);
+		assert.match(tattoo, /not a photograph/);
 	});
 
 	test("unknown samples are 404s, and samples aren't live profiles", async () => {

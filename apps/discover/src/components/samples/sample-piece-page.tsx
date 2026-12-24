@@ -76,8 +76,8 @@ export function SamplePiecePage({
 							className="border-l-2 border-accent pl-4 text-sm text-ink-muted"
 						>
 							{piece.image
-								? `This AI-generated image belongs to a fictional sample profile. ${flash ? "It is not a design by a real artist." : "It does not show a real tattoo or a real person."}`
-								: "This piece belongs to a fictional sample profile. Its image is a placeholder: an AI-generated photo will take its place."}
+								? `This AI-generated image belongs to a fictional sample profile. ${flash ? "It is not a design by a real artist." : "It is a computer-made picture, not a photograph: the tattoo and the person don't exist."}`
+								: "This piece belongs to a fictional sample profile. Its image is a placeholder: an AI-generated image will take its place."}
 						</div>
 						<Facts
 							items={[

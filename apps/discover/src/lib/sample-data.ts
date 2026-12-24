@@ -57,7 +57,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 					"A repeating tile band with one tile left empty on the inside of the wrist.",
 				styles: ["geometric", "blackwork"],
 				placement: "Wrist",
-				alt: "Black band of repeating square tiles around a tan wrist, with a single blank tile on the inner side",
+				alt: "Black band of repeating diamond tiles around a tan wrist",
 			},
 		],
 		flash: [
@@ -108,10 +108,10 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				slug: "far-shore",
 				title: "Far Shore",
 				description:
-					"One unbroken line that is a hill going one way and its reflection coming back.",
+					"One unbroken line that is a ridge going one way and its reflection coming back.",
 				styles: ["fine-line", "minimal"],
 				placement: "Collarbone",
-				alt: "Single fine black line forming a hill and its reflection below the collarbone on light-brown skin",
+				alt: "Single fine black line forming a ridge and its reflection below the collarbone on light-brown skin",
 			},
 			{
 				slug: "rain-on-the-way",
@@ -279,10 +279,10 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				slug: "north-south",
 				title: "North / South",
 				description:
-					"Two words that share one long crossbar, readable from either side of the arm.",
+					"Two words back to back on one long bar, so one of them is always the right way up.",
 				styles: ["lettering", "blackwork"],
-				placement: "Both forearms",
-				alt: "Heavy black block letters reading North and South across two tan forearms held side by side",
+				placement: "Forearm",
+				alt: "Heavy black block letters reading North, with South upside down beneath it, on a tan forearm",
 			},
 			{
 				slug: "shopfront-seven",
@@ -354,7 +354,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 					"A broad moth settled across the sternum, wing tips following the collarbones.",
 				styles: ["neo-traditional", "colour"],
 				placement: "Sternum",
-				alt: "Neo-traditional moth tattoo in plum, teal and gold spread across the upper chest on light-brown skin",
+				alt: "Neo-traditional moth tattoo in plum, rose and gold spread across the upper chest on light-brown skin",
 			},
 			{
 				slug: "magpie-with-a-key",
@@ -368,8 +368,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 			{
 				slug: "orchid-after-rain",
 				title: "Orchid after Rain",
-				description:
-					"A wild orchid with heavy drops along the lower petals, stem wrapping to the back of the knee.",
+				description: "A wild orchid with heavy drops along the lower petals.",
 				styles: ["neo-traditional", "colour"],
 				placement: "Side of the thigh",
 				alt: "Neo-traditional rose and plum orchid with water drops on the side of a tan thigh",
@@ -462,7 +461,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 					"A cover-up built from overlapping black leaves, with the lightest gaps placed where the old lines weren't.",
 				styles: ["cover-up", "blackwork"],
 				placement: "Inner forearm",
-				alt: "Cover-up tattoo of overlapping solid black leaves with narrow skin gaps on a medium-brown inner forearm",
+				alt: "Cover-up tattoo of overlapping solid black leaves with narrow skin gaps on a tan inner forearm",
 			},
 		],
 		flash: [
@@ -513,7 +512,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				slug: "upstream",
 				title: "Upstream",
 				description:
-					"A half sleeve with a single koi against the current and three bands of grey water.",
+					"A single koi against the current, between bands of grey water.",
 				styles: ["japanese", "colour"],
 				placement: "Half sleeve",
 				alt: "Japanese half sleeve tattoo of an orange and white koi swimming up through grey water bands on a tan arm",
@@ -524,8 +523,8 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				description:
 					"Chrysanthemums with their outer petals starting to curl, set on plain dark wind bars.",
 				styles: ["japanese"],
-				placement: "Shoulder to chest",
-				alt: "Japanese chrysanthemums on dark wind bars from shoulder to upper chest on light-brown skin",
+				placement: "Upper chest",
+				alt: "Japanese chrysanthemums in orange, white and red on dark wind bars across the upper chest on light-brown skin",
 			},
 			{
 				slug: "crane-over-reeds",
@@ -586,27 +585,27 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 		place: "Bharatpur, Chitwan",
 		styles: ["realism", "black-and-grey", "portrait"],
 		tagline: "Soft greys, one light source, no outlines.",
-		bio: "Bimarsh works from photographs and treats light as the subject. Everything is built in thin layers of grey, from pebbles and animal fur to faces, and there is rarely an outline to be found.\n\nBimarsh takes most of the reference photos on slow mornings by the river, when the sun is low enough to give stones a proper shadow.",
+		bio: "Bimarsh works from photographs and treats light as the subject. Everything is built in thin layers of grey, from pebbles and old metal to faces, and there is rarely an outline to be found.\n\nBimarsh takes most of the reference photos on slow mornings by the river, when the sun is low enough to give stones a proper shadow.",
 		approach:
 			"The reference decides the result. Bimarsh asks for one sharp photo with light from a single side and turns down blurry ones kindly. You approve a grey-tone study first. Portraits need room: about a palm and a half at the smallest.",
 		portfolio: [
 			{
-				slug: "old-dog-listening",
-				title: "Old Dog, Listening",
+				slug: "old-padlock",
+				title: "Old Padlock",
 				description:
-					"A grey-muzzled dog with one ear up. The whiskers are bare skin.",
-				styles: ["realism", "black-and-grey", "portrait"],
+					"A worn padlock and its key, with the highlights left as bare skin.",
+				styles: ["realism", "black-and-grey"],
 				placement: "Outer thigh",
-				alt: "Black and grey realistic portrait of an old dog with one raised ear on a light-brown thigh",
+				alt: "Black and grey realistic tattoo of a worn padlock and key on a medium-brown thigh",
 			},
 			{
-				slug: "hands-at-work",
-				title: "Hands at Work",
+				slug: "hand-at-rest",
+				title: "Hand at Rest",
 				description:
-					"Two hands threading a needle, cropped tight at the wrists.",
+					"An open hand, fading out at the wrist and lit from one side.",
 				styles: ["realism", "black-and-grey"],
 				placement: "Upper arm",
-				alt: "Black and grey realistic tattoo of two hands threading a needle on a deep brown upper arm",
+				alt: "Black and grey realistic tattoo of an open hand on a tan upper arm",
 			},
 			{
 				slug: "someone-imagined",
@@ -615,16 +614,16 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 					"A portrait study of a face that belongs to nobody, half lost in shadow.",
 				styles: ["portrait", "black-and-grey", "realism"],
 				placement: "Outer calf",
-				alt: "Black and grey portrait of an imagined older face lit from one side on a tan calf",
+				alt: "Black and grey portrait of an imagined bearded face lit from one side on a light-brown calf",
 			},
 			{
-				slug: "rhino-in-mist",
-				title: "Rhino in Mist",
+				slug: "last-of-the-candle",
+				title: "Last of the Candle",
 				description:
-					"A one-horned rhino from the shoulder up, dissolving into bare skin where the mist begins.",
+					"A burnt-down candle in its dish, with a dark background that breaks up into bare skin.",
 				styles: ["realism", "black-and-grey"],
 				placement: "Shoulder blade",
-				alt: "Black and grey realistic one-horned rhino fading into bare skin on a medium-brown shoulder blade",
+				alt: "Black and grey realistic candle with dripping wax and a small flame on a deep brown shoulder blade",
 			},
 		],
 		flash: [
@@ -765,10 +764,10 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				slug: "stairwell",
 				title: "Stairwell",
 				description:
-					"A square spiral of steps going down, or up if you turn your arm over.",
+					"Square steps going down, or up if you turn your arm over.",
 				styles: ["geometric"],
 				placement: "Elbow",
-				alt: "Geometric square spiral staircase in black line around the elbow of a light-brown arm",
+				alt: "Geometric square staircase in black line around the elbow of a light-brown arm",
 			},
 			{
 				slug: "folded-fox",
