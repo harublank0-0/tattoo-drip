@@ -10,6 +10,7 @@
  */
 import { mkdir, readdir, readFile, writeFile } from "node:fs/promises";
 import { join, parse } from "node:path";
+import { fileURLToPath } from "node:url";
 import sharp from "sharp";
 
 const folder = process.argv[2];
@@ -17,13 +18,19 @@ if (!folder) {
 	console.error("Usage: node scripts/import-sample-images.mjs <folder>");
 	process.exit(1);
 }
-const out = new URL("../public/sample-art/", import.meta.url).pathname;
+const out = fileURLToPath(new URL("../public/sample-art/", import.meta.url));
 const manifest = new URL("../src/lib/sample-images.json", import.meta.url);
 const data = new URL("../src/lib/sample-data.ts", import.meta.url);
 
 const source = await readFile(data, "utf8");
-const slugs = [...source.matchAll(/\tslug: "([^"]+)"/g)].map((each) => each[1]);
-const known = new Set([...slugs, ...slugs.map((slug) => `cover-${slug}`)]);
+// Pieces are indented deeper than artists and studios.
+const pieces = [...source.matchAll(/^\t{4}slug: "([^"]+)"/gm)];
+const studios = source.slice(source.indexOf("SAMPLE_STUDIOS"));
+const covers = [...studios.matchAll(/^\t{2}slug: "([^"]+)"/gm)];
+const known = new Set([
+	...pieces.map((each) => each[1]),
+	...covers.map((each) => `cover-${each[1]}`),
+]);
 const images = JSON.parse(await readFile(manifest, "utf8"));
 await mkdir(out, { recursive: true });
 

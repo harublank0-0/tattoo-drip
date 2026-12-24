@@ -249,6 +249,17 @@ describe("the sample gallery on the built server", { skip }, () => {
 			assert.equal(at(india, "samples-title"), -1);
 			const list = await (await sparse.get(paths.studios())).text();
 			assert.match(list, /See sample profiles/);
+			const crowded = await (await discover.get(paths.studios())).text();
+			assert.doesNotMatch(crowded, /See sample profiles/);
+			assert.doesNotMatch(
+				await (await sparse.get(paths.tattoos())).text(),
+				/See sample profiles/,
+			);
+			sparseApi.scenario.count = 0;
+			assert.match(
+				await (await sparse.get(paths.tattoos())).text(),
+				/See sample profiles/,
+			);
 		} finally {
 			sparse.child.kill();
 			sparseApi.close();

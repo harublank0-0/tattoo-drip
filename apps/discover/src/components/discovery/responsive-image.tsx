@@ -86,7 +86,8 @@ export function BadgeImage({
  * A public photo in a fixed frame: the frame keeps its aspect ratio before
  * the file loads (no layout shift), the browser picks a copy from `srcset`,
  * and a missing or broken image shows a quiet placeholder instead of a
- * broken icon. Only URLs from the API: never a stock or private image.
+ * broken icon. Only URLs from the API or the sample
+ * gallery's own files: never a stock or private image.
  */
 export function ResponsiveImage({
 	image,

@@ -20,7 +20,7 @@ export function SampleTeaser({
 					id="samples-title"
 					eyebrow="Sample gallery"
 					title="Sample profiles"
-					intro="Fictional artists and studios, made by Tattoo Drip to show what a profile can hold. They can't be booked."
+					intro="Fictional artists and studios, made by Tattoo Drip to show what a profile can hold. They can't be booked, and the pictures are AI-generated."
 				/>
 				<MoreLink to={paths.samples()}>Visit the sample gallery</MoreLink>
 			</div>

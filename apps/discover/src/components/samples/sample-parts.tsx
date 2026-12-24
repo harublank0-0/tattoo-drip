@@ -230,7 +230,7 @@ export function SampleStudioCards({
 						to={paths.sampleStudio(studio.slug)}
 						className="group grid gap-6 py-8 sm:grid-cols-2 sm:items-center lg:gap-12"
 					>
-						<span className="grid grid-cols-2 gap-1">
+						<div className="grid grid-cols-2 gap-1">
 							{studio.works.map((work) => (
 								<SampleImage
 									key={work.slug}
@@ -240,21 +240,21 @@ export function SampleStudioCards({
 									sizes="(min-width: 40rem) 25vw, 50vw"
 								/>
 							))}
-						</span>
-						<span className="flex min-w-0 flex-col gap-3">
-							<span className="flex items-center gap-4">
+						</div>
+						<div className="flex min-w-0 flex-col gap-3">
+							<div className="flex items-center gap-4">
 								<StudioMark slug={studio.slug} className="size-14" />
 								<h3 className="min-w-0 font-display text-display-md font-bold break-words">
 									{studio.name}
 								</h3>
-							</span>
+							</div>
 							<SampleLabel kind="studio" />
 							<span className="text-lg">{studio.tagline}</span>
 							<span className="text-sm text-muted-foreground">
 								{`${studio.place} · ${studio.artists.map((artist) => artist.name).join(" and ")}`}
 							</span>
 							<ViewLink>Preview profile</ViewLink>
-						</span>
+						</div>
 					</Link>
 				</li>
 			))}

@@ -74,13 +74,20 @@ export const Route = createFileRoute("/")({
 			queryClient.ensureQueryData(queries.styles),
 			queryClient.ensureQueryData(queries.locations),
 		]);
-		// Fictional and local (no API read): loaded here so its text stays out
-		// of this page's JavaScript.
-		const { sampleTeaser } = await import("#/lib/samples");
+		// Fictional and local (no API read): loaded here, and for Nepal only, so
+		// its text stays out of this page's JavaScript. Optional like the rest:
+		// a failed download only hides the section.
+		const samples =
+			country === SAMPLES_COUNTRY
+				? await import("#/lib/samples").then(
+						(module) => module.sampleTeaser(),
+						() => [],
+					)
+				: [];
 		// Loader data travels to the browser, so both sides agree on the note.
 		return {
 			country,
-			samples: country === SAMPLES_COUNTRY ? sampleTeaser() : [],
+			samples,
 			failed: READS.filter((_, index) => results[index]?.status === "rejected"),
 		};
 	},

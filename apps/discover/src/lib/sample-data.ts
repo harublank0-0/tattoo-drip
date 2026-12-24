@@ -755,7 +755,7 @@ export const SAMPLE_ARTISTS: readonly SampleArtist[] = [
 				slug: "plan-of-a-leaf",
 				title: "Plan of a Leaf",
 				description:
-					"A leaf drawn like an engineering sheet, with centre lines and no dimensions.",
+					"A leaf drawn like an engineering sheet, with centre lines and a dimension nobody filled in.",
 				styles: ["geometric", "minimal"],
 				placement: "Inner forearm",
 				alt: "Minimal technical-drawing style leaf with thin construction lines on a deep brown inner forearm",
