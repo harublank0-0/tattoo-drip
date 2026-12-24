@@ -1,8 +1,15 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-	<rect id="square" width="512" height="512" rx="112" fill="#18181b"/>
-	<g id="letters" fill="#ffffff">
-		<rect x="87" y="152" width="144" height="44"/>
-		<rect x="137" y="152" width="44" height="208"/>
-		<path fill-rule="evenodd" d="M263 152H321A104 104 0 0 1 321 360H263ZM307 196H321A60 60 0 0 1 321 316H307Z"/>
+	<rect id="square" width="512" height="512" rx="112" fill="#b4232c"/>
+	<g id="symbol">
+		<g transform="translate(256 256) scale(0.545) translate(-540 -540)">
+			<path d="M540 130C587.16 343.36 802 441.5 802 638A262 262 0 0 1 278 638C278 441.5 492.84 343.36 540 130Z" fill="#f5f2ec"/>
+			<g fill="#b4232c" stroke="#f5f2ec" stroke-width="14" stroke-linejoin="round">
+				<path transform="rotate(-74 540 790)" d="M540 790C607.24 716.2 603.878 622.72 540 544C476.122 622.72 472.76 716.2 540 790Z"/>
+				<path transform="rotate(74 540 790)" d="M540 790C607.24 716.2 603.878 622.72 540 544C476.122 622.72 472.76 716.2 540 790Z"/>
+				<path transform="rotate(-38 540 790)" d="M540 790C615.44 701.44 611.668 589.264 540 494.8C468.332 589.264 464.56 701.44 540 790Z"/>
+				<path transform="rotate(38 540 790)" d="M540 790C615.44 701.44 611.668 589.264 540 494.8C468.332 589.264 464.56 701.44 540 790Z"/>
+				<path d="M540 790C622 689.14 617.9 561.384 540 453.8C462.1 561.384 458 689.14 540 790Z"/>
+			</g>
+		</g>
 	</g>
 </svg>

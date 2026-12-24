@@ -298,7 +298,7 @@ Origins are https, or http on localhost. All but `DISCOVER_GEO_HEADER`, `DISCOVE
 
 D05 built the foundation; D10 phase A finished it (blueprint C.12). Everything here is server-rendered and the same after a client navigation (the router recomputes the head from the same matches).
 
-**Architecture.** The root route (`__root.tsx`) renders the shared head of every page from `headTags`: title, description, canonical, Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` with its width, height and alt), `twitter:card` and robots. A page adds its own title, description and picture with `pageMeta` (the deepest match wins per name or property, so each tag appears once) and its JSON-LD with `structuredData`. Titles are `Page | Tattoo Drip`, or the default on the home page. Pages without a picture share the brand mark (`/brand/tattoo-drip-512.png`: Studio OS's interim mark, TAT-67, copied from `apps/platform/public/icons/icon-512.png`; square, so `twitter:card` is `summary`); a page's own photo is `summary_large_image`.
+**Architecture.** The root route (`__root.tsx`) renders the shared head of every page from `headTags`: title, description, canonical, Open Graph (`og:site_name`, `og:type`, `og:title`, `og:description`, `og:url`, `og:image` with its width, height and alt), `twitter:card` and robots. A page adds its own title, description and picture with `pageMeta` (the deepest match wins per name or property, so each tag appears once) and its JSON-LD with `structuredData`. Titles are `Page | Tattoo Drip`, or the default on the home page. Pages without a picture share the brand mark (`/brand/tattoo-drip-512.png`: Studio OS's mark, copied from `apps/platform/public/icons/icon-512.png`; square, so `twitter:card` is `summary`); a page's own photo is `summary_large_image`.
 
 **Robots: one decision, in the root** (`pageState`, `robotsValue` in `src/lib/seo.ts`), from every match, and the same value in `<meta name="robots">` and the `X-Robots-Tag` header:
 
@@ -446,7 +446,7 @@ All tokens are in `src/styles.css`; components use them, never hex values.
 - **Type:** Eczar 700 (display) and Geist variable (UI and text), vendored from Studio OS with their OFL licences; Latin preloaded, `font-display: swap`. Fluid display sizes `text-display-xl/lg/md` (clamp, phone first); `eyebrow` for small uppercase labels.
 - **Layout:** `PageContainer` (90rem wide, or a 48rem reading width) with `page-gutter` (16, 24 then 40px); `EditorialSection` for full-bleed bands with the vertical rhythm (64px, 96px from `lg`), `tone="night"` for a dark one. Breakpoints are Tailwind's (`sm` 40rem, `lg` 64rem: where the header shows every link).
 - **Interaction:** 2px-radius buttons (no pills), 44px targets below `lg`, one focus ring (2px accent, 3px offset; accent-bright on night), subtle transitions only, and everything instant under `prefers-reduced-motion`. No animation library.
-- **Brand:** the "Tattoo Drip" wordmark in Eczar, as in Studio OS; the favicon is Studio OS's interim mark (TAT-67). No new logo.
+- **Brand:** the "Tattoo Drip" wordmark in Eczar, as in Studio OS; the favicon is Studio OS's mark, a lotus in an ink drop. No other logo.
 
 ## Shell
 

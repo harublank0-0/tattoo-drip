@@ -13,21 +13,21 @@ const out = join(root, "public/icons");
 const mark = await readFile(source, "utf8");
 
 /**
- * The square without rounded corners and the letters shrunk into the
+ * The square without rounded corners and the symbol shrunk into the
  * central safe zone: Android masks it to any shape, and iOS rounds the
  * corners itself (transparent corners would show black there).
  */
 function fullBleed(svg: string): string {
 	const square = ' rx="112"';
-	const letters = '<g id="letters"';
-	if (!svg.includes(square) || !svg.includes(letters)) {
-		throw new Error("mark.svg must keep the #square rx and the #letters group");
+	const symbol = '<g id="symbol"';
+	if (!svg.includes(square) || !svg.includes(symbol)) {
+		throw new Error("mark.svg must keep the #square rx and the #symbol group");
 	}
 	return svg
 		.replace(square, "")
 		.replace(
-			letters,
-			`${letters} transform="translate(256 256) scale(0.8) translate(-256 -256)"`,
+			symbol,
+			`${symbol} transform="translate(256 256) scale(0.8) translate(-256 -256)"`,
 		);
 }
 
