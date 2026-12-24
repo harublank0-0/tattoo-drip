@@ -3,8 +3,8 @@ import { cn } from "#/lib/utils";
 
 /**
  * The Tattoo Drip name in the display face, linking home: the brand's
- * interim wordmark, as in Studio OS (its mark is still a placeholder,
- * TAT-67). Never redrawn as a different logo.
+ * wordmark, as in Studio OS. The mark is only the icon, not part of it.
+ * Never redrawn as a different logo.
  */
 export function Wordmark({
 	className,

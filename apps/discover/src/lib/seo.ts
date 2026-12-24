@@ -27,7 +27,7 @@ export const NOINDEX_FOLLOW = "noindex, follow";
 
 /**
  * The social card when a page has no picture of its own: Studio OS's
- * interim mark (TAT-67, the favicon's PNG; apps/platform/public/icons),
+ * mark (the favicon's PNG; apps/platform/public/icons),
  * copied into public/brand. Square, so the card stays `summary`.
  */
 export const BRAND_IMAGE = {
